@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QA Money Sprint</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08090d;
+      --bg-soft: #101119;
+      --ink: #f3efe8;
+      --muted: #a29fa8;
+      --line: #242531;
+      --panel: #12131b;
+      --panel-strong: #191a25;
+      --accent: #8abf9d;
+      --accent-2: #d6b36b;
+      --accent-3: #7b9fc8;
+      --money: #8abf9d;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% -20%, rgba(214, 179, 107, .10), transparent 34rem),
+        linear-gradient(180deg, #111116 0, var(--bg) 34rem);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+
+    .shell {
+      width: min(1240px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 26px 0 64px;
+    }
+
+    .portal-shell {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 54px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #171821;
+    }
+
+    .portal-brand {
+      color: var(--accent-2);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .portal-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .portal-link {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #2b2b38;
+      border-radius: 999px;
+      background: #151620;
+      color: var(--ink);
+      padding: 9px 14px;
+      text-decoration: none;
+      transition: border-color .18s ease, background .18s ease, transform .18s ease;
+    }
+
+    .portal-link:hover {
+      border-color: var(--accent-2);
+      background: #1b1b27;
+      color: var(--accent-2);
+      transform: translateY(-1px);
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 20px;
+    }
+
+    .hero,
+    .focus-panel,
+    .board,
+    .roadmap,
+    .offer {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 28px;
+      border-radius: 8px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-2);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 720px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(34px, 6vw, 64px);
+      line-height: 1.04;
+      letter-spacing: 0;
+      text-wrap: balance;
+    }
+
+    .subtitle {
+      max-width: 720px;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .focus-panel {
+      display: grid;
+      align-content: space-between;
+      padding: 22px;
+      border-radius: 8px;
+      background: var(--panel-strong);
+      color: var(--ink);
+    }
+
+    .focus-panel p {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .score {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .score div {
+      min-height: 76px;
+      padding: 12px;
+      border: 1px solid #2b2c38;
+      border-radius: 8px;
+      background: #151620;
+    }
+
+    .score strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .score span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    button {
+      min-height: 40px;
+      border: 1px solid #2b2b38;
+      border-radius: 999px;
+      background: #151620;
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 750;
+      padding: 0 14px;
+    }
+
+    button.active {
+      border-color: var(--accent-2);
+      background: #1b1b27;
+      color: var(--accent-2);
+    }
+
+    .board {
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    .board-head,
+    .idea {
+      display: grid;
+      grid-template-columns: 1.35fr 0.8fr 0.65fr 0.65fr 0.85fr;
+      gap: 0;
+      align-items: stretch;
+    }
+
+    .board-head {
+      background: var(--panel-strong);
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .board-head div,
+    .idea > div {
+      padding: 14px;
+      border-right: 1px solid var(--line);
+    }
+
+    .board-head div:last-child,
+    .idea > div:last-child {
+      border-right: 0;
+    }
+
+    .idea {
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .idea:last-child {
+      border-bottom: 0;
+    }
+
+    .idea h3 {
+      font-size: 18px;
+      line-height: 1.18;
+    }
+
+    .idea p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.42;
+    }
+
+    .tagline {
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid #2b2c38;
+      background: #151620;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .pill.hot {
+      background: #332b20;
+      color: var(--accent-2);
+    }
+
+    .pill.money {
+      background: #17221d;
+      color: var(--money);
+    }
+
+    .metric {
+      display: grid;
+      gap: 8px;
+    }
+
+    .bar {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #272834;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+    }
+
+    .bar.money span {
+      background: var(--money);
+    }
+
+    .bar.heat span {
+      background: var(--accent-2);
+    }
+
+    .action {
+      color: var(--ink);
+      font-weight: 760;
+      line-height: 1.35;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .roadmap,
+    .offer {
+      padding: 22px;
+      border-radius: 8px;
+    }
+
+    h2 {
+      color: var(--accent-2);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    .steps {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .step:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .num {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #151620;
+      color: var(--accent);
+      font-weight: 900;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .step span,
+    .offer li {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .price-line {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .price {
+      min-height: 98px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #151620;
+    }
+
+    .price strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--money);
+      font-size: 22px;
+    }
+
+    ul {
+      display: grid;
+      gap: 9px;
+      margin: 18px 0 0;
+      padding-left: 18px;
+    }
+
+    .note {
+      margin-top: 18px;
+      padding: 14px;
+      border-left: 4px solid var(--accent-2);
+      background: #151620;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    [data-type].hidden {
+      display: none;
+    }
+
+    @media (max-width: 920px) {
+      header,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .board-head {
+        display: none;
+      }
+
+      .idea {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .idea > div:first-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .shell {
+        width: min(100% - 20px, 1180px);
+        padding-top: 12px;
+      }
+
+      .portal-shell {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-bottom: 34px;
+      }
+
+      .portal-links {
+        width: 100%;
+      }
+
+      .hero,
+      .focus-panel,
+      .roadmap,
+      .offer {
+        padding: 18px;
+      }
+
+      .score,
+      .price-line,
+      .idea {
+        grid-template-columns: 1fr;
+      }
+
+      .idea > div {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .idea > div:last-child {
+        border-bottom: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <nav class="portal-shell" aria-label="Навигация портала">
+      <a class="portal-brand" href="file:///C:/Users/MI/DEV/CODEX/start/мета/portal.html">Мои страницы</a>
+      <div class="portal-links">
+        <a class="portal-link" href="file:///C:/Users/MI/DEV/CODEX/start/мета/ai-money-reset-dashboard.html#products">AI Money Reset</a>
+        <a class="portal-link" href="product-dialogue-dashboard.html">Product Dialogue</a>
+        <a class="portal-link" href="file:///C:/Users/MI/DEV/CODEX/start/мета/portal.html">Все практики</a>
+      </div>
+    </nav>
+
+    <header>
+      <section class="hero">
+        <div class="kicker"><span class="dot"></span> Срочный денежный спринт</div>
+        <h1>QA-продукты, которые можно упаковать без программирования</h1>
+        <p class="subtitle">Выбираем не “идеальную большую школу”, а маленький продаваемый продукт: быстро собрать, красиво оформить, проверить спрос и допилить уже по реакции людей.</p>
+      </section>
+
+      <aside class="focus-panel">
+        <div>
+          <h2>Лучший первый ход</h2>
+          <p>Собрать “QA Interview Kit” как PDF + Notion: вопросы, ответы, тестовые задания и чеклист подготовки. Это ближе всего к твоей прошлой идее, но без тяжести полноценного курса.</p>
+        </div>
+        <div class="score">
+          <div><strong>7 дней</strong><span>до первой версии</span></div>
+          <div><strong>990 ₽</strong><span>стартовая цена</span></div>
+          <div><strong>1 экран</strong><span>для предпродажи</span></div>
+        </div>
+      </aside>
+    </header>
+
+    <nav class="toolbar" aria-label="Фильтр идей">
+      <button class="active" data-filter="all">Все идеи</button>
+      <button data-filter="fast">Самое срочное</button>
+      <button data-filter="creative">Творческое</button>
+      <button data-filter="money">Быстрее к деньгам</button>
+      <button data-filter="soft">Без курса</button>
+    </nav>
+
+    <section class="board" aria-label="Матрица продуктовых идей">
+      <div class="board-head">
+        <div>Продукт</div>
+        <div>Формат</div>
+        <div>Срочность</div>
+        <div>Деньги</div>
+        <div>Первый шаг</div>
+      </div>
+
+      <article class="idea" data-type="fast money soft" data-urgency="95">
+        <div>
+          <div class="tagline">Фаворит</div>
+          <h3>QA Interview Kit</h3>
+          <p>Шпаргалки для подготовки к собеседованию: 100 вопросов, короткие взрослые ответы, типовые ловушки, самопрезентация и чеклист “за день до”.</p>
+        </div>
+        <div><span class="pill hot">PDF + Notion</span><p>Можно продавать как готовый набор, а не как длинный курс.</p></div>
+        <div class="metric"><span class="pill hot">Очень срочно</span><div class="bar heat"><span style="width: 95%"></span></div></div>
+        <div class="metric"><span class="pill money">Высокий шанс</span><div class="bar money"><span style="width: 88%"></span></div></div>
+        <div class="action">Сделать пробник “30 вопросов, на которых валятся junior QA”.</div>
+      </article>
+
+      <article class="idea" data-type="fast creative money" data-urgency="86">
+        <div>
+          <div class="tagline">Приятно делать</div>
+          <h3>Карточки “Вопрос → ответ”</h3>
+          <p>Колода для тренировки: вопрос, структура ответа, пример хорошей формулировки, частая ошибка. Подходит для PDF, Anki, печати или Telegram.</p>
+        </div>
+        <div><span class="pill">Карточки</span><p>Визуальный продукт, легко оформлять порциями.</p></div>
+        <div class="metric"><span class="pill hot">Быстро</span><div class="bar heat"><span style="width: 86%"></span></div></div>
+        <div class="metric"><span class="pill money">Средне+</span><div class="bar money"><span style="width: 76%"></span></div></div>
+        <div class="action">Собрать 25 карточек и показать как мини-набор.</div>
+      </article>
+
+      <article class="idea" data-type="fast money soft" data-urgency="82">
+        <div>
+          <div class="tagline">Боль новичков</div>
+          <h3>QA-портфолио за выходные</h3>
+          <p>Воркбук, который помогает человеку без опыта собрать доказательства навыков: баг-репорты, чек-листы, тест-кейсы, мини-разбор сайта.</p>
+        </div>
+        <div><span class="pill money">Воркбук</span><p>Покупают не теорию, а ощущение “я наконец-то что-то покажу”.</p></div>
+        <div class="metric"><span class="pill hot">Срочно</span><div class="bar heat"><span style="width: 82%"></span></div></div>
+        <div class="metric"><span class="pill money">Высокий</span><div class="bar money"><span style="width: 84%"></span></div></div>
+        <div class="action">Сделать шаблон портфолио в Notion и один пример заполнения.</div>
+      </article>
+
+      <article class="idea" data-type="creative fast" data-urgency="80">
+        <div>
+          <div class="tagline">Лид-магнит</div>
+          <h3>10 тестовых заданий Junior QA</h3>
+          <p>Разбор типовых заданий: как тестировать форму, корзину, API, требования, мобильный экран. Хорошо работает как первый недорогой продукт.</p>
+        </div>
+        <div><span class="pill hot">PDF + видео</span><p>Можно начать с PDF, видео добавить позже.</p></div>
+        <div class="metric"><span class="pill hot">Срочно</span><div class="bar heat"><span style="width: 80%"></span></div></div>
+        <div class="metric"><span class="pill">Средний</span><div class="bar money"><span style="width: 66%"></span></div></div>
+        <div class="action">Описать 3 задания и продавать как ранний доступ.</div>
+      </article>
+
+      <article class="idea" data-type="money soft" data-urgency="78">
+        <div>
+          <div class="tagline">Полезная утилита</div>
+          <h3>Шаблоны QA-документов</h3>
+          <p>Набор готовых Google Docs/Sheets: bug report, test case, checklist, regression suite, acceptance criteria review, mini test plan.</p>
+        </div>
+        <div><span class="pill money">Templates</span><p>Не надо объяснять долго: человек сразу видит пользу.</p></div>
+        <div class="metric"><span class="pill">Быстро</span><div class="bar heat"><span style="width: 78%"></span></div></div>
+        <div class="metric"><span class="pill money">Средне+</span><div class="bar money"><span style="width: 72%"></span></div></div>
+        <div class="action">Собрать 6 шаблонов и один заполненный пример.</div>
+      </article>
+
+      <article class="idea" data-type="creative fast soft" data-urgency="74">
+        <div>
+          <div class="tagline">Тренажер</div>
+          <h3>Собеседование-симулятор</h3>
+          <p>Набор сценариев для самостоятельной тренировки: HR-экран, техсобес, лайв-задание, вопросы с подвохом и шкала самооценки после ответа.</p>
+        </div>
+        <div><span class="pill">Notion + PDF</span><p>Не приложение, а интерактивный сценарий, который человек проходит как репетицию.</p></div>
+        <div class="metric"><span class="pill">Быстро</span><div class="bar heat"><span style="width: 74%"></span></div></div>
+        <div class="metric"><span class="pill money">Средне</span><div class="bar money"><span style="width: 70%"></span></div></div>
+        <div class="action">Сделать 3 сценария: HR, теория, практическое задание.</div>
+      </article>
+
+      <article class="idea" data-type="creative soft" data-urgency="70">
+        <div>
+          <div class="tagline">Коротко и ясно</div>
+          <h3>“QA без воды”</h3>
+          <p>Мини-книга на 35-50 страниц: STLC, баги, тест-дизайн, API, SQL, Agile и собеседование простым языком, чтобы прочитать за вечер.</p>
+        </div>
+        <div><span class="pill">Мини-книга</span><p>Хорошо как недорогой входной продукт перед большим набором.</p></div>
+        <div class="metric"><span class="pill">Средне+</span><div class="bar heat"><span style="width: 70%"></span></div></div>
+        <div class="metric"><span class="pill money">Средний</span><div class="bar money"><span style="width: 68%"></span></div></div>
+        <div class="action">Собрать оглавление и написать 5 страниц-пробник.</div>
+      </article>
+
+      <article class="idea" data-type="creative soft" data-urgency="68">
+        <div>
+          <div class="tagline">Твой голос</div>
+          <h3>“Ответы как взрослый QA”</h3>
+          <p>Гайд про формулировки на собеседовании: как отвечать уверенно, без зубрёжки и без ощущения, что тебя сейчас поймают на слове.</p>
+        </div>
+        <div><span class="pill">Мини-книга</span><p>Меньше теории, больше языка и уверенности.</p></div>
+        <div class="metric"><span class="pill">Средне</span><div class="bar heat"><span style="width: 68%"></span></div></div>
+        <div class="metric"><span class="pill money">Средний</span><div class="bar money"><span style="width: 64%"></span></div></div>
+        <div class="action">Написать 10 плохих и 10 сильных ответов на одни и те же вопросы.</div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <aside class="roadmap">
+        <h2>План на 7 дней</h2>
+        <div class="steps">
+          <div class="step"><div class="num">1</div><div><strong>День 1: выбираем один продукт</strong><span>Фиксируем “QA Interview Kit” и не расползаемся в школу, марафон, блог и космос.</span></div></div>
+          <div class="step"><div class="num">2</div><div><strong>День 2: скелет и обещание</strong><span>Пишем обложку, содержание, кому это нужно, какой результат получает человек.</span></div></div>
+          <div class="step"><div class="num">3</div><div><strong>Дни 3-4: полезная сердцевина</strong><span>30 вопросов, 30 коротких ответов, 10 ловушек, 1 шаблон самопрезентации.</span></div></div>
+          <div class="step"><div class="num">4</div><div><strong>День 5: упаковка</strong><span>Оформляем PDF/Notion, делаем 5 бесплатных страниц для превью.</span></div></div>
+          <div class="step"><div class="num">5</div><div><strong>Дни 6-7: предпродажа</strong><span>Пост, сторис, сообщение знакомым QA-новичкам, сбор первых реакций и заявок.</span></div></div>
+        </div>
+      </aside>
+
+      <section class="offer">
+        <h2>Как продавать первую версию</h2>
+        <div class="price-line">
+          <div class="price"><strong>0 ₽</strong><span>5 страниц пробника, чтобы люди поняли стиль.</span></div>
+          <div class="price"><strong>990 ₽</strong><span>Ранний доступ: PDF + обновления первой версии.</span></div>
+          <div class="price"><strong>1990 ₽</strong><span>Полная версия: PDF + Notion + карточки.</span></div>
+        </div>
+        <ul>
+          <li>Позиционирование: “подготовка к QA-собеседованию человеческим языком”.</li>
+          <li>Главный страх покупателя: “я знаю куски теории, но не умею отвечать словами”.</li>
+          <li>Главное обещание: “после набора у тебя есть структура ответов и меньше паники”.</li>
+          <li>Первый канал: личный Telegram, чаты новичков, LinkedIn/Хабр Карьера-пост, знакомые тестировщики.</li>
+        </ul>
+        <p class="note">Самое важное: не начинать с “пишу курс”. Начать с “продаю маленький набор, который можно сделать за неделю”. Так идея остается живой, а не превращается в кирпич на душе.</p>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const board = document.querySelector(".board");
+    const buttons = document.querySelectorAll("[data-filter]");
+    const ideas = [...document.querySelectorAll("[data-type]")].sort(
+      (left, right) => Number(right.dataset.urgency) - Number(left.dataset.urgency)
+    );
+
+    ideas.forEach((idea) => board.appendChild(idea));
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const filter = button.dataset.filter;
+        buttons.forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+
+        ideas.forEach((idea) => {
+          const matches = filter === "all" || idea.dataset.type.split(" ").includes(filter);
+          idea.classList.toggle("hidden", !matches);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+{
+  "run_id": "TR-4821",
+  "project": "Web App",
+  "branch": "main",
+  "environment": "staging",
+  "started_at": "2026-05-15T09:30:00Z",
+  "finished_at": "2026-05-15T09:43:00Z",
+  "summary": {
+    "total": 1248,
+    "passed": 1173,
+    "failed": 41,
+    "skipped": 34,
+    "flaky": 18,
+    "stability": 94.1
+  },
+  "trend": [
+    {
+      "date": "2026-05-09",
+      "stability": 96.2,
+      "failed": 18,
+      "flaky": 11
+    },
+    {
+      "date": "2026-05-10",
+      "stability": 95.8,
+      "failed": 22,
+      "flaky": 12
+    },
+    {
+      "date": "2026-05-11",
+      "stability": 95.1,
+      "failed": 27,
+      "flaky": 13
+    },
+    {
+      "date": "2026-05-12",
+      "stability": 93.9,
+      "failed": 39,
+      "flaky": 17
+    },
+    {
+      "date": "2026-05-13",
+      "stability": 94.4,
+      "failed": 35,
+      "flaky": 16
+    },
+    {
+      "date": "2026-05-14",
+      "stability": 94.8,
+      "failed": 31,
+      "flaky": 15
+    },
+    {
+      "date": "2026-05-15",
+      "stability": 94.1,
+      "failed": 41,
+      "flaky": 18
+    }
+  ],
+  "failed_tests": [
+    {
+      "name": "User can reset password",
+      "suite": "Auth",
+      "status": "failed",
+      "error": "Expected status code 200, got 500",
+      "last_failed_at": "2026-05-15T09:39:00Z",
+      "owner": "Identity"
+    },
+    {
+      "name": "Checkout applies promo code",
+      "suite": "Checkout",
+      "status": "failed",
+      "error": "Discount total does not match expected value",
+      "last_failed_at": "2026-05-15T09:41:00Z",
+      "owner": "Payments"
+    },
+    {
+      "name": "User sees order history",
+      "suite": "Orders",
+      "status": "failed",
+      "error": "Order list was empty after successful purchase",
+      "last_failed_at": "2026-05-15T09:42:00Z",
+      "owner": "Core"
+    }
+  ],
+  "flaky_tests": [
+    {
+      "name": "Checkout applies promo code",
+      "suite": "Checkout",
+      "fail_rate": 37.0,
+      "last_failed_at": "2026-05-15T09:41:00Z",
+      "owner": "Payments"
+    },
+    {
+      "name": "User can reset password",
+      "suite": "Auth",
+      "fail_rate": 22.0,
+      "last_failed_at": "2026-05-15T09:39:00Z",
+      "owner": "Identity"
+    },
+    {
+      "name": "Search suggestions update while typing",
+      "suite": "Search",
+      "fail_rate": 14.0,
+      "last_failed_at": "2026-05-14T18:22:00Z",
+      "owner": "Discovery"
+    }
+  ]
+}
+
