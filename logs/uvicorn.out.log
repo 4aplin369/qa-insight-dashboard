@@ -1,0 +1,5 @@
+INFO:     127.0.0.1:61842 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64158 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64158 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58951 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63485 - "GET /openapi.json HTTP/1.1" 200 OK

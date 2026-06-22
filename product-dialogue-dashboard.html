@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Dialogue Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08090d;
+      --paper: #12131b;
+      --paper-2: #191a25;
+      --soft: #11121a;
+      --ink: #f3efe8;
+      --muted: #a29fa8;
+      --line: #242531;
+      --green: #8abf9d;
+      --blue: #7b9fc8;
+      --red: #c27670;
+      --gold: #d6b36b;
+      --gold-soft: #332b20;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 52% -18rem, rgba(214, 179, 107, .12), transparent 42rem),
+        linear-gradient(180deg, #111116 0, var(--bg) 34rem);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .shell {
+      width: min(1280px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 26px 0 64px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 54px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #171821;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .nav a,
+    button {
+      min-height: 40px;
+      border: 1px solid #2b2b38;
+      border-radius: 999px;
+      background: #151620;
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+      padding: 9px 14px;
+      text-decoration: none;
+      transition: border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease;
+    }
+
+    .nav a:hover,
+    button:hover {
+      border-color: var(--gold);
+      background: #1b1b27;
+      color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    button.active,
+    .nav a.primary {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, #d9bd7a, #b89045);
+      color: #111116;
+    }
+
+    .stamp {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 740;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .hero,
+    .signal,
+    .panel,
+    .idea,
+    .map-card,
+    .platform,
+    .lane,
+    .note {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 30px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 860;
+      text-transform: uppercase;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 820px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(36px, 5.8vw, 70px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 790px;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.52;
+    }
+
+    .signal {
+      display: grid;
+      align-content: space-between;
+      padding: 24px;
+      background: var(--paper-2);
+      color: var(--ink);
+    }
+
+    .signal p {
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .signal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .signal-grid div {
+      min-height: 86px;
+      padding: 13px;
+      border: 1px solid rgba(255, 253, 248, 0.22);
+      border-radius: 8px;
+      background: #101119;
+    }
+
+    .signal-grid strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .signal-grid span {
+      display: block;
+      margin-top: 8px;
+      color: rgba(255, 253, 248, 0.7);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .section {
+      margin-top: 22px;
+    }
+
+    .section-head {
+      display: flex;
+      gap: 16px;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      color: var(--gold);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 26px;
+      letter-spacing: 0;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .ideas {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .idea {
+      display: grid;
+      gap: 14px;
+      min-height: 390px;
+      padding: 18px;
+      box-shadow: none;
+      transition: border-color .18s ease, transform .18s ease;
+    }
+
+    .idea:hover {
+      border-color: #343546;
+      transform: translateY(-2px);
+    }
+
+    .idea[data-priority="1"] {
+      border-color: rgba(214, 179, 107, .46);
+      background: linear-gradient(180deg, #171721, #12131b);
+    }
+
+    .tag {
+      display: inline-flex;
+      width: max-content;
+      max-width: 100%;
+      min-height: 28px;
+      align-items: center;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #1f3029;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .tag.red {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .tag.blue {
+      background: #182538;
+      color: var(--blue);
+    }
+
+    .tag.gold {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .idea h3 {
+      font-size: 22px;
+      line-height: 1.12;
+    }
+
+    .idea p,
+    li {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .meta div {
+      min-height: 70px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #101119;
+    }
+
+    .meta strong {
+      display: block;
+      color: var(--ink);
+      font-size: 18px;
+    }
+
+    .meta span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+    }
+
+    ul {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .map {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 14px;
+    }
+
+    .map-card,
+    .panel,
+    .lane,
+    .note {
+      padding: 20px;
+      box-shadow: none;
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .lane {
+      min-height: 260px;
+    }
+
+    .lane h3,
+    .platform h3,
+    .map-card h3 {
+      margin-bottom: 10px;
+      font-size: 20px;
+    }
+
+    .platforms {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .platform {
+      min-height: 178px;
+      padding: 16px;
+      box-shadow: none;
+    }
+
+    .platform strong {
+      color: var(--green);
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .step {
+      min-height: 168px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+
+    .step .num {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .note {
+      margin-top: 14px;
+      border-left: 5px solid var(--red);
+      background: #1a1414;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 1050px) {
+      header,
+      .map {
+        grid-template-columns: 1fr;
+      }
+
+      .ideas,
+      .columns,
+      .platforms {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .timeline {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .shell {
+        width: min(100% - 20px, 1240px);
+        padding-top: 14px;
+      }
+
+      .hero,
+      .signal,
+      .panel,
+      .map-card,
+      .lane,
+      .note {
+        padding: 16px;
+      }
+
+      .ideas,
+      .columns,
+      .platforms,
+      .timeline,
+      .meta,
+      .signal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topbar">
+      <nav class="nav" aria-label="Связанные дашборды">
+        <a class="primary" href="product-dialogue-dashboard.html">Product Dialogue</a>
+        <a href="urgent-product-dashboard.html">Urgent Product Dashboard</a>
+        <a href="file:///C:/Users/MI/DEV/CODEX/start/мета/portal.html">Основной портал</a>
+      </nav>
+      <div class="stamp">Зафиксировано из файла “идеи.txt”</div>
+    </div>
+
+    <header>
+      <section class="hero">
+        <div class="kicker">Итоги длинного диалога</div>
+        <h1>Творческие продукты без тяжелого кодинга</h1>
+        <p class="subtitle">Главная мысль разговора: тебе подходит формат “структурировать хаос → сделать систему → красиво упаковать”. Самая естественная стартовая зона — Notion-шаблоны, QA-артефакты и маленькие операционные системы для идей, обучения и портфолио.</p>
+      </section>
+
+      <aside class="signal">
+        <div>
+          <h2>Главный вывод</h2>
+          <p>Первые деньги лучше искать не в подписке и не в большом курсе, а в одном законченном цифровом продукте: шаблон, набор, воркбук или мини-система.</p>
+        </div>
+        <div class="signal-grid">
+          <div><strong>1-3</strong><span>вечера на первый Notion-прототип</span></div>
+          <div><strong>€10-39</strong><span>диапазон для первых шаблонов</span></div>
+          <div><strong>0</strong><span>серверов, API и поддержки 24/7</span></div>
+          <div><strong>1</strong><span>продукт вместо контент-машины</span></div>
+        </div>
+      </aside>
+    </header>
+
+    <div class="filters" aria-label="Фильтр идей">
+      <button class="active" data-filter="all">Все</button>
+      <button data-filter="qa">QA</button>
+      <button data-filter="notion">Notion</button>
+      <button data-filter="life">Жизнь и идеи</button>
+      <button data-filter="fast">Быстрый старт</button>
+      <button data-filter="favorite">Фавориты</button>
+    </div>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Карта продуктов</h2>
+          <p class="hint">Отсортировано по близости к твоему текущему контексту и скорости запуска.</p>
+        </div>
+      </div>
+
+      <div class="ideas" id="ideas">
+        <article class="idea" data-type="qa notion fast favorite" data-priority="1">
+          <span class="tag red">Фаворит</span>
+          <h3>QA Portfolio Builder</h3>
+          <p>Notion-шаблон, который помогает новичку собрать портфолио: проект, scope, mind map, checklist, test cases, bug reports и summary.</p>
+          <div class="meta">
+            <div><strong>€15-39</strong><span>примерная цена</span></div>
+            <div><strong>1-3 вечера</strong><span>первый прототип</span></div>
+            <div><strong>QA</strong><span>сильное позиционирование</span></div>
+          </div>
+          <ul>
+            <li>Главная страница с навигацией по проекту.</li>
+            <li>Кнопки “создать новый проект” и “статус готовности”.</li>
+            <li>Раздел “как показать это на собеседовании”.</li>
+          </ul>
+        </article>
+
+        <article class="idea" data-type="qa notion fast favorite" data-priority="1">
+          <span class="tag red">Готовый продукт</span>
+          <h3>Interview OS для QA</h3>
+          <p>Система подготовки к собеседованию: вопросы, взрослые ответы, ловушки, самопрезентация и оценка уверенности.</p>
+          <div class="meta">
+            <div><strong>€10-25</strong><span>легкий вход</span></div>
+            <div><strong>PDF + Notion</strong><span>удобная упаковка</span></div>
+            <div><strong>быстро</strong><span>можно начать с 30 вопросов</span></div>
+          </div>
+          <ul>
+            <li>Таблица: вопрос, знаю, репетировала, провалилась.</li>
+            <li>Разделы: вопросы, ответы, ловушки, самопрезентация.</li>
+            <li>Можно связать с уже сделанным Urgent Product Dashboard.</li>
+          </ul>
+        </article>
+
+        <article class="idea" data-type="notion life fast favorite" data-priority="1">
+          <span class="tag gold">Очень твое</span>
+          <h3>Idea Garden</h3>
+          <p>Notion для людей с кучей идей: inbox, энергия, время запуска, деньги, интерес через неделю, архив и “выбери идею на 3 вечера”.</p>
+          <div class="meta">
+            <div><strong>€10-29</strong><span>массовая боль</span></div>
+            <div><strong>без QA</strong><span>шире аудитория</span></div>
+            <div><strong>30 MVP</strong><span>отдельная страница</span></div>
+          </div>
+          <ul>
+            <li>Статусы: семечко, растет, гиперфиксация, архив.</li>
+            <li>Кнопка “убить идею” как честная разгрузка.</li>
+            <li>Фокус: не придумать еще, а выбрать и запустить.</li>
+          </ul>
+        </article>
+
+        <article class="idea" data-type="life notion">
+          <span class="tag blue">Визуальное мышление</span>
+          <h3>Life Mindmap OS</h3>
+          <p>Система-карта для жизни: работа, дом, проекты, отношения, хобби. Подходит людям, которые думают не списками, а связями.</p>
+          <div class="meta">
+            <div><strong>€9-19</strong><span>мягкая цена</span></div>
+            <div><strong>визуально</strong><span>можно красиво упаковать</span></div>
+            <div><strong>широко</strong><span>не только QA</span></div>
+          </div>
+          <ul>
+            <li>Главная “карта жизни” с зонами.</li>
+            <li>Разворот каждой зоны в задачи и проекты.</li>
+            <li>Подходит как личный, эстетичный продукт.</li>
+          </ul>
+        </article>
+
+        <article class="idea" data-type="life notion fast">
+          <span class="tag">Дом и порядок</span>
+          <h3>Home Reset</h3>
+          <p>Шаблон для разбора дома: шкаф, стол, ящики, зоны хаоса, поддержание порядка и короткие сессии по 15 минут.</p>
+          <div class="meta">
+            <div><strong>€7-17</strong><span>доступно</span></div>
+            <div><strong>быстро</strong><span>понятный MVP</span></div>
+            <div><strong>быт</strong><span>простая боль</span></div>
+          </div>
+          <ul>
+            <li>Кнопка “разобрать за 15 минут”.</li>
+            <li>Трекер зон хаоса и поддержания.</li>
+            <li>Хорошо работает как маленький шаблон.</li>
+          </ul>
+        </article>
+
+        <article class="idea" data-type="life notion">
+          <span class="tag blue">Обучение</span>
+          <h3>Digital Garden для обучения</h3>
+          <p>Не просто заметки, а система: что узнала, что попробовать, что повторить, что объяснить другому.</p>
+          <div class="meta">
+            <div><strong>€10-25</strong><span>для учащихся</span></div>
+            <div><strong>система</strong><span>а не папка заметок</span></div>
+            <div><strong>можно расширять</strong><span>под языки, QA, курсы</span></div>
+          </div>
+          <ul>
+            <li>Inbox знаний и база тем.</li>
+            <li>Повторение и “объяснить другому”.</li>
+            <li>Может стать серией шаблонов.</li>
+          </ul>
+        </article>
+
+        <article class="idea" data-type="qa notion fast">
+          <span class="tag">Микро-продукты</span>
+          <h3>API Factory OS</h3>
+          <p>Операционная система для маленьких продуктов: идея, MVP, лендинг, цена, релиз. Подходит под твои будущие мини-запуски.</p>
+          <div class="meta">
+            <div><strong>€10-25</strong><span>для makers</span></div>
+            <div><strong>Notion</strong><span>легко собрать</span></div>
+            <div><strong>серийность</strong><span>можно использовать самой</span></div>
+          </div>
+          <ul>
+            <li>Pipeline от идеи до релиза.</li>
+            <li>Чеклист лендинга и цены.</li>
+            <li>Место для результатов и ретро запуска.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section map">
+      <div class="map-card">
+        <h2>Почему Notion подходит</h2>
+        <ul>
+          <li>Не нужен сервер, API и сложная техническая поддержка.</li>
+          <li>Можно собрать за 1-3 вечера и продавать много раз.</li>
+          <li>Ценность не в “табличке”, а в готовой структуре, которую покупатель не хочет придумывать сам.</li>
+          <li>Codex может быть архитектором: структура, тексты, формулы, инструкции, лендинг и описание для продажи.</li>
+        </ul>
+      </div>
+
+      <div class="map-card">
+        <h2>Как делать с Codex</h2>
+        <div class="columns">
+          <div class="lane">
+            <h3>Codex проектирует</h3>
+            <ul>
+              <li>структуру страниц;</li>
+              <li>базы данных и свойства;</li>
+              <li>чеклисты и подсказки;</li>
+              <li>формулы Notion;</li>
+              <li>лендинг и описание.</li>
+            </ul>
+          </div>
+          <div class="lane">
+            <h3>Notion собирает</h3>
+            <ul>
+              <li>страницы;</li>
+              <li>базы данных;</li>
+              <li>кнопки;</li>
+              <li>шаблонные карточки;</li>
+              <li>связи между таблицами.</li>
+            </ul>
+          </div>
+          <div class="lane">
+            <h3>Площадка продает</h3>
+            <ul>
+              <li>Gumroad или Payhip для разовых продаж;</li>
+              <li>Ko-fi для донатов и файлов;</li>
+              <li>Patreon только если появится серия;</li>
+              <li>Lemon Squeezy для более продуктового магазина.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Площадки</h2>
+          <p class="hint">Главное различие: разовая продажа продукта или подписка на автора.</p>
+        </div>
+      </div>
+
+      <div class="platforms">
+        <article class="platform">
+          <h3>Gumroad</h3>
+          <p><strong>Лучше для:</strong> одного шаблона, PDF, набора материалов.</p>
+          <p>Хороший старт, если хочется “сделал → выложил → продал”.</p>
+        </article>
+        <article class="platform">
+          <h3>Payhip</h3>
+          <p><strong>Лучше для:</strong> магазина цифровых товаров.</p>
+          <p>Подходит, если будет несколько шаблонов и хочется витрину.</p>
+        </article>
+        <article class="platform">
+          <h3>Ko-fi</h3>
+          <p><strong>Лучше для:</strong> донатов плюс простых цифровых продуктов.</p>
+          <p>Мягкий формат, если не хочется выглядеть как большой магазин.</p>
+        </article>
+        <article class="platform">
+          <h3>Lemon Squeezy</h3>
+          <p><strong>Лучше для:</strong> SaaS и цифровых продуктов.</p>
+          <p>Может пригодиться позже, когда появится линейка.</p>
+        </article>
+        <article class="platform">
+          <h3>Patreon</h3>
+          <p><strong>Лучше для:</strong> подписки на автора.</p>
+          <p>Не обязательно быть блогером, но людей придется приводить самой.</p>
+        </article>
+      </div>
+
+      <p class="note">Для текущего вайба лучше не начинать с Patreon. Сейчас сильнее режим “сделала одну штуку, выпустила, получила первые деньги, пошла дальше”, а не регулярная контент-машина.</p>
+    </section>
+
+    <section class="section panel">
+      <h2>Первый запуск</h2>
+      <div class="timeline">
+        <div class="step"><div class="num">1</div><strong>Выбрать один шаблон</strong><p>Самый сильный кандидат: QA Portfolio Builder или Interview OS.</p></div>
+        <div class="step"><div class="num">2</div><strong>Собрать скелет</strong><p>Главная, базы, свойства, статусы, 1 пример заполнения.</p></div>
+        <div class="step"><div class="num">3</div><strong>Сделать пробник</strong><p>5-7 страниц или один демо-проект, который можно показать.</p></div>
+        <div class="step"><div class="num">4</div><strong>Описать ценность</strong><p>Не “шаблон Notion”, а “не надо придумывать структуру с нуля”.</p></div>
+        <div class="step"><div class="num">5</div><strong>Поставить цену</strong><p>Ранний доступ дешевле, полная версия дороже.</p></div>
+        <div class="step"><div class="num">6</div><strong>Проверить спрос</strong><p>Пост, чаты новичков, личные сообщения, сбор первых реакций.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const buttons = document.querySelectorAll("[data-filter]");
+    const ideas = document.querySelectorAll(".idea");
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const filter = button.dataset.filter;
+        buttons.forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+
+        ideas.forEach((idea) => {
+          const matches = filter === "all" || idea.dataset.type.split(" ").includes(filter);
+          idea.classList.toggle("hidden", !matches);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
