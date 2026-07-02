@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QA Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-0: oklch(0.155 0.012 255); --bg-1: oklch(0.185 0.014 255);
+  --panel: oklch(0.19 0.014 255); --panel-2: oklch(0.225 0.016 255);
+  --line: oklch(1 0 0 / 0.07); --line-2: oklch(1 0 0 / 0.13); --line-3: oklch(1 0 0 / 0.22);
+  --fg: oklch(0.97 0.005 255); --fg-1: oklch(0.86 0.008 255); --fg-2: oklch(0.68 0.012 255);
+  --fg-3: oklch(0.52 0.014 255); --fg-4: oklch(0.4 0.016 255);
+  --green: oklch(0.78 0.14 155); --green-soft: oklch(0.78 0.14 155/0.16); --green-line: oklch(0.78 0.14 155/0.35);
+  --red: oklch(0.7 0.19 22); --red-soft: oklch(0.7 0.19 22/0.16); --red-line: oklch(0.7 0.19 22/0.35);
+  --amber: oklch(0.82 0.15 75); --amber-soft: oklch(0.82 0.15 75/0.16); --amber-line: oklch(0.82 0.15 75/0.35);
+  --blue: oklch(0.74 0.15 245); --blue-soft: oklch(0.74 0.15 245/0.16); --blue-line: oklch(0.74 0.15 245/0.35);
+  --blue-dark: oklch(0.58 0.17 255); --glow: oklch(0.74 0.15 245/0.07);
+  --skip: oklch(0.55 0.01 255); --skip-soft: oklch(0.55 0.01 255/0.16);
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --radius: 10px;
+}
+/* ═══ VIOLET THEME ═══ */
+body[data-accent='violet']{
+  --bg-0:oklch(0.145 0.022 285); --bg-1:oklch(0.175 0.026 285);
+  --panel:oklch(0.182 0.026 285); --panel-2:oklch(0.218 0.03 285);
+  --fg:oklch(0.97 0.01 285); --fg-1:oklch(0.86 0.014 285);
+  --fg-2:oklch(0.68 0.016 285); --fg-3:oklch(0.52 0.018 285); --fg-4:oklch(0.4 0.016 285);
+  --blue:oklch(0.72 0.22 295); --blue-soft:oklch(0.72 0.22 295/0.18); --blue-line:oklch(0.72 0.22 295/0.4);
+  --blue-dark:oklch(0.56 0.22 300); --glow:oklch(0.72 0.22 295/0.1);
+}
+/* ═══ GREEN / PIP-BOY THEME ═══ */
+body[data-accent='green']{
+  --bg-0:oklch(0.138 0.026 155); --bg-1:oklch(0.168 0.03 155);
+  --panel:oklch(0.175 0.03 155); --panel-2:oklch(0.21 0.034 155);
+  --fg:oklch(0.94 0.06 145); --fg-1:oklch(0.83 0.055 148);
+  --fg-2:oklch(0.66 0.045 150); --fg-3:oklch(0.5 0.04 152); --fg-4:oklch(0.38 0.03 154);
+  --blue:oklch(0.78 0.16 150); --blue-soft:oklch(0.78 0.16 150/0.18); --blue-line:oklch(0.78 0.16 150/0.42);
+  --blue-dark:oklch(0.6 0.16 158); --glow:oklch(0.78 0.16 150/0.12);
+  --green:oklch(0.82 0.16 145); --green-soft:oklch(0.82 0.16 145/0.18); --green-line:oklch(0.82 0.16 145/0.4);
+}
+/* ═══ PINK / LEGALLY BLONDE THEME ═══ */
+body[data-accent='amber']{
+  --bg-0:oklch(0.135 0.032 350); --bg-1:oklch(0.165 0.038 350);
+  --panel:oklch(0.172 0.038 350); --panel-2:oklch(0.208 0.044 350);
+  --fg:oklch(0.97 0.025 355); --fg-1:oklch(0.85 0.03 352);
+  --fg-2:oklch(0.67 0.03 350); --fg-3:oklch(0.51 0.028 348); --fg-4:oklch(0.39 0.022 347);
+  --blue:oklch(0.74 0.32 350); --blue-soft:oklch(0.74 0.32 350/0.18); --blue-line:oklch(0.74 0.32 350/0.45);
+  --blue-dark:oklch(0.56 0.28 355); --glow:oklch(0.74 0.32 350/0.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg-0);color:var(--fg);font-family:var(--sans);font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(ellipse 1400px 700px at 50% -200px,var(--glow),transparent 60%),var(--bg-0);overflow-x:hidden;transition:background 0.35s,color 0.2s}
+button{font-family:inherit;cursor:pointer} input,select,textarea{font-family:inherit} a{color:inherit;text-decoration:none}
+.shell{width:100%;max-width:1280px;margin:0 auto;padding:28px 32px 60px}
+/* Header */
+.hdr{display:flex;align-items:center;gap:18px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.hdr-mark{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--blue-dark));display:grid;place-items:center;box-shadow:0 0 0 1px oklch(1 0 0/0.08) inset,0 8px 18px var(--blue-soft),0 0 20px var(--glow);color:oklch(0.99 0 0);transition:background 0.35s,box-shadow 0.35s}
+.hdr-mark svg{width:18px;height:18px}
+.hdr-title{display:flex;flex-direction:column;gap:2px}
+.hdr-title .name{font-size:18px;font-weight:600;letter-spacing:-0.015em;display:flex;align-items:baseline;gap:10px}
+.hdr-title .name .pill{font-family:var(--mono);font-size:9.5px;letter-spacing:0.16em;text-transform:uppercase;color:var(--green);background:var(--green-soft);border:1px solid var(--green-line);padding:2px 7px;border-radius:4px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.hdr-title .name .pill .d{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+.hdr-title .sub{font-family:var(--mono);font-size:11px;color:var(--fg-3)}
+.hdr-title .sub b{color:var(--fg-1);font-weight:500}
+.hdr .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;font-size:12.5px;border-radius:7px;border:1px solid var(--line-2);background:oklch(1 0 0/0.025);color:var(--fg-1);transition:all 120ms;white-space:nowrap}
+.btn:hover{color:var(--fg);border-color:var(--line-3);background:oklch(1 0 0/0.05)}
+.btn svg{width:14px;height:14px}
+.btn.primary{background:linear-gradient(180deg,var(--blue),var(--blue-dark));border-color:var(--blue-line);color:oklch(0.99 0 0);font-weight:500;box-shadow:0 0 0 1px oklch(1 0 0/0.08) inset,0 4px 14px var(--blue-soft);transition:filter 120ms,background 0.35s,box-shadow 0.35s}
+.btn.primary:hover{filter:brightness(1.07)}
+.kbd{font-family:var(--mono);font-size:10px;color:var(--fg-2);border:1px solid var(--line-2);background:oklch(1 0 0/0.04);padding:1px 6px;border-radius:4px;display:inline-flex;align-items:center;height:18px}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 12px;display:flex;flex-direction:column;gap:6px;transition:background 0.35s,border-color 0.35s}
+.kpi .label{font-family:var(--mono);font-size:10px;color:var(--fg-3);letter-spacing:0.16em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.kpi .label .pip{width:6px;height:6px;border-radius:50%;background:var(--fg-3)}
+.kpi .label .pip.green{background:var(--green);box-shadow:0 0 6px var(--green)}
+.kpi .label .pip.red{background:var(--red);box-shadow:0 0 6px var(--red)}
+.kpi .label .pip.amber{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.kpi .label .pip.blue{background:var(--blue);box-shadow:0 0 6px var(--blue)}
+.kpi .val{font-family:var(--mono);font-size:28px;font-weight:500;letter-spacing:-0.02em;line-height:1.1}
+.kpi .val.green{color:var(--green)} .kpi .val.red{color:var(--red)} .kpi .val.amber{color:var(--amber)} .kpi .val.blue{color:var(--blue)}
+.kpi .delta{font-family:var(--mono);font-size:10.5px;color:var(--fg-3)}
+.kpi .delta .up{color:var(--green)} .kpi .delta .down{color:var(--red)}
+/* Tabs */
+.tabs{display:flex;align-items:center;border-bottom:1px solid var(--line);margin-bottom:22px}
+.tab{background:none;border:0;color:var(--fg-3);font-size:13.5px;font-weight:500;padding:12px 18px;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;align-items:center;gap:8px;transition:color 120ms}
+.tab:hover{color:var(--fg-1)} .tab.is-active{color:var(--fg);border-bottom-color:var(--blue)}
+.tab .count{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--fg-3);background:oklch(1 0 0/0.05);padding:1px 7px;border-radius:999px;border:1px solid var(--line)}
+.tab.is-active .count{color:var(--blue);background:var(--blue-soft);border-color:var(--blue-line)}
+.tab .count.amber{color:var(--amber);background:var(--amber-soft);border-color:var(--amber-line)}
+.tabs .spacer{flex:1} .tabs .meta{font-family:var(--mono);font-size:10.5px;color:var(--fg-3);letter-spacing:0.12em;text-transform:uppercase}
+/* Controls */
+.controls{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.search{flex:1;display:flex;align-items:center;gap:10px;padding:0 12px;height:34px;border:1px solid var(--line-2);background:oklch(1 0 0/0.025);border-radius:8px;transition:border-color 120ms,box-shadow 120ms}
+.search:focus-within{border-color:var(--blue-line);box-shadow:0 0 0 3px oklch(0.74 0.15 245/0.12)}
+.search svg{width:14px;height:14px;color:var(--fg-3);flex-shrink:0}
+.search input{flex:1;background:transparent;border:0;outline:0;color:var(--fg);font-size:13px}
+.search input::placeholder{color:var(--fg-4)}
+.filter-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;font-family:var(--mono);font-size:11px;letter-spacing:0.06em;color:var(--fg-2);border:1px solid var(--line);background:oklch(1 0 0/0.02);border-radius:999px;transition:all 120ms}
+.filter-chip:hover{color:var(--fg-1);border-color:var(--line-2)}
+.filter-chip.is-active{color:var(--fg);background:oklch(1 0 0/0.06);border-color:var(--line-3)}
+.filter-chip .pip{width:6px;height:6px;border-radius:50%}
+.filter-chip .pip.green{background:var(--green)} .filter-chip .pip.red{background:var(--red)}
+.filter-chip .pip.blue{background:var(--blue)} .filter-chip .pip.skip{background:var(--skip)}
+/* Table */
+.table{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:background 0.35s,border-color 0.35s}
+.row{display:grid;grid-template-columns:28px 80px minmax(0,1.6fr) 160px 140px 110px 130px 34px;gap:14px;padding:0 18px;align-items:center;height:56px;border-bottom:1px solid var(--line);cursor:pointer;transition:background 100ms}
+.row:last-of-type{border-bottom:none} .row:hover{background:oklch(1 0 0/0.022)}
+.row.head{height:36px;cursor:default;background:oklch(1 0 0/0.018);font-family:var(--mono);font-size:10px;color:var(--fg-3);letter-spacing:0.18em;text-transform:uppercase}
+.row.head:hover{background:oklch(1 0 0/0.018)}
+.caret{color:var(--fg-3);transition:transform 150ms;display:grid;place-items:center}
+.caret.open{transform:rotate(90deg);color:var(--fg)}
+.jname{font-family:var(--mono);font-size:13px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jsub{font-family:var(--mono);font-size:10.5px;color:var(--fg-3);margin-top:2px;display:flex;gap:8px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jsub .sep{color:var(--fg-4)} .row-info{display:flex;flex-direction:column;min-width:0}
+.sbadge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;padding:3px 8px;border-radius:5px;border:1px solid;white-space:nowrap}
+.sbadge .d{width:5px;height:5px;border-radius:50%}
+.sbadge.pass{color:var(--green);background:var(--green-soft);border-color:var(--green-line)}
+.sbadge.pass .d{background:var(--green);box-shadow:0 0 5px var(--green)}
+.sbadge.fail{color:var(--red);background:var(--red-soft);border-color:var(--red-line)}
+.sbadge.fail .d{background:var(--red);box-shadow:0 0 5px var(--red)}
+.sbadge.run{color:var(--blue);background:var(--blue-soft);border-color:var(--blue-line)}
+.sbadge.run .d{background:var(--blue);animation:pulse-dot 1.4s ease-in-out infinite}
+.sbadge.skip{color:var(--skip);background:var(--skip-soft);border-color:oklch(0.55 0.01 255/0.3)}
+.sbadge.skip .d{background:var(--skip)}
+@keyframes pulse-dot{50%{opacity:0.4;transform:scale(1.4)}}
+.pfs{display:flex;flex-direction:column;gap:5px}
+.pfs .nums{font-family:var(--mono);font-size:12px;display:flex;align-items:baseline}
+.pfs .nums .p{color:var(--green)} .pfs .nums .f{color:var(--red)} .pfs .nums .s{color:var(--fg-3)} .pfs .nums .sl{color:var(--fg-4);padding:0 3px}
+.pfs .bar{height:3px;background:oklch(1 0 0/0.06);border-radius:2px;overflow:hidden;display:flex}
+.pfs .bar i{display:block;height:100%}
+.pfs .bar i.p{background:var(--green)} .pfs .bar i.f{background:var(--red)} .pfs .bar i.s{background:oklch(0.55 0.01 255/0.7)}
+.duration-cell{font-family:var(--mono);font-size:12px;color:var(--fg-2)}
+.date-cell{font-family:var(--mono);font-size:11px;color:var(--fg-2);line-height:1.35}
+.date-cell .rel{color:var(--fg-3);font-size:10.5px}
+.ext-link{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--fg-3);border:1px solid var(--line);transition:all 120ms}
+.ext-link:hover{color:var(--blue);border-color:var(--blue-line);background:var(--blue-soft)}
+.ext-link svg{width:12px;height:12px}
+/* Expand */
+.expand{background:oklch(0.16 0.014 255);border-bottom:1px solid var(--line);padding:6px 0 10px 60px}
+.expand.empty{padding:14px 60px;font-family:var(--mono);font-size:11px;color:var(--fg-3)}
+.titem{display:grid;grid-template-columns:70px minmax(0,1fr) 200px 80px;gap:14px;padding:6px 18px 6px 0;align-items:center}
+.titem:hover{background:oklch(1 0 0/0.018)}
+.tname{font-family:var(--mono);font-size:12px;color:var(--fg-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcfg{font-family:var(--mono);font-size:11px;color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.outcome-mini{display:inline-flex;align-items:center;font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;padding:2px 7px;border-radius:4px}
+.outcome-mini.pass{color:var(--green);background:var(--green-soft)} .outcome-mini.fail,.outcome-mini.blk{color:var(--red);background:var(--red-soft)}
+.outcome-mini.skip{color:var(--fg-3);background:oklch(1 0 0/0.04)} .outcome-mini.run{color:var(--blue);background:var(--blue-soft)}
+/* Flaky */
+.intro{display:flex;gap:16px;padding:14px 16px;background:oklch(0.82 0.15 75/0.06);border:1px solid var(--amber-line);border-radius:var(--radius);margin-bottom:16px;font-size:13px;color:var(--fg-1)}
+.intro .ic{color:var(--amber);flex-shrink:0;margin-top:2px} .intro b{font-weight:500;color:var(--fg)} .intro .desc{line-height:1.5}
+.fcards{display:flex;flex-direction:column;gap:10px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;position:relative}
+.fcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--amber),oklch(0.7 0.18 50));box-shadow:0 0 12px var(--amber)}
+.fcard-head{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr auto;gap:22px;align-items:center;padding:18px 20px 16px 24px;cursor:pointer;transition:background 120ms}
+.fcard-head:hover{background:oklch(1 0 0/0.018)}
+.fcard-info .ttl{font-family:var(--mono);font-size:13.5px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcard-info .sub{font-family:var(--mono);font-size:10.5px;color:var(--fg-3);margin-top:4px;display:flex;gap:10px;align-items:center}
+.fcard-info .sub .sep{color:var(--fg-4)}
+.fcard-info .sub .tag-stk{display:inline-flex;align-items:center;padding:1px 6px;border-radius:3px;background:oklch(1 0 0/0.05);color:var(--fg-2);font-size:9.5px;letter-spacing:0.14em;text-transform:uppercase}
+.chain{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.cell{width:26px;height:26px;border-radius:5px;display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:600;border:1px solid;transition:transform 100ms}
+.cell:hover{transform:translateY(-1px) scale(1.06)}
+.cell.p{color:var(--green);background:var(--green-soft);border-color:var(--green-line)}
+.cell.f{color:var(--red);background:var(--red-soft);border-color:var(--red-line)}
+.cell.s{color:var(--fg-3);background:oklch(1 0 0/0.04);border-color:var(--line-2)}
+.cell.i{color:var(--blue);background:var(--blue-soft);border-color:var(--blue-line)}
+.cell.last{box-shadow:0 0 0 2px oklch(0.74 0.15 245/0.35)}
+.chain-arrow{color:var(--fg-4);font-family:var(--mono);font-size:10px;margin-left:4px;letter-spacing:0.1em;white-space:nowrap}
+.flake-rate{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:80px}
+.flake-rate .v{font-family:var(--mono);font-size:24px;font-weight:500;color:var(--amber);letter-spacing:-0.02em;line-height:1}
+.flake-rate .l{font-family:var(--mono);font-size:9.5px;color:var(--fg-3);letter-spacing:0.16em;text-transform:uppercase}
+.fcard-meta{display:flex;gap:22px;padding:0 20px 14px 24px;font-family:var(--mono);font-size:11px;color:var(--fg-3);flex-wrap:wrap;align-items:center}
+.fcard-meta .item{display:inline-flex;align-items:baseline;gap:6px}
+.fcard-meta b{color:var(--fg);font-weight:500;font-size:12px} .fcard-meta .ago{color:var(--amber)}
+.fcard-meta .link{margin-left:auto;color:var(--blue);display:inline-flex;align-items:center;gap:6px}
+.fcard-meta .link:hover{text-decoration:underline}
+.fexpand{border-top:1px solid var(--line);background:oklch(0.16 0.014 255);padding:8px 0 14px 60px}
+/* Debt */
+.layout-2{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+.debt-list{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.debt-head{height:36px;padding:0 18px;display:grid;grid-template-columns:28px 28px minmax(0,1fr) 110px 130px 100px 34px;gap:14px;align-items:center;background:oklch(1 0 0/0.018);font-family:var(--mono);font-size:10px;color:var(--fg-3);letter-spacing:0.18em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.debt-row{padding:0 18px;display:grid;grid-template-columns:28px 28px minmax(0,1fr) 110px 130px 100px 34px;gap:14px;align-items:center;height:52px;border-bottom:1px solid var(--line);transition:background 100ms}
+.debt-row:last-child{border-bottom:none} .debt-row:hover{background:oklch(1 0 0/0.022)}
+.debt-row.done{opacity:0.5} .debt-row.done .dtitle{text-decoration:line-through;color:var(--fg-3)}
+.check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line-3);background:oklch(1 0 0/0.02);cursor:pointer;display:grid;place-items:center;transition:all 120ms}
+.check:hover{border-color:var(--green)} .check.is-checked{background:var(--green);border-color:var(--green)}
+.check svg{width:12px;height:12px;opacity:0;transition:opacity 80ms;color:oklch(0.13 0.01 155)}
+.check.is-checked svg{opacity:1}
+.prio-dot{width:10px;height:10px;border-radius:50%;justify-self:center}
+.prio-dot.high{background:var(--red);box-shadow:0 0 8px var(--red)}
+.prio-dot.med{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.prio-dot.low{background:var(--blue);box-shadow:0 0 6px var(--blue)}
+.debt-row .dtitle{font-size:13.5px;color:var(--fg-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.debt-row .darea{font-family:var(--mono);font-size:11px;color:var(--fg-2);padding:2px 8px;border-radius:4px;background:oklch(1 0 0/0.04);border:1px solid var(--line);display:inline-block;text-transform:uppercase;letter-spacing:0.08em}
+.debt-row .dwhen{font-family:var(--mono);font-size:11px;color:var(--fg-3)}
+.debt-row .deffort{font-family:var(--mono);font-size:11px;color:var(--fg-2);display:flex;align-items:center;gap:6px}
+.debt-row .deffort svg{width:12px;height:12px;color:var(--fg-3)}
+.debt-row .dx{width:26px;height:26px;border:0;background:transparent;color:var(--fg-3);border-radius:5px;display:grid;place-items:center;opacity:0;transition:all 120ms}
+.debt-row:hover .dx{opacity:1} .debt-row .dx:hover{color:var(--red);background:var(--red-soft)}
+.debt-row .dx svg{width:12px;height:12px}
+.add-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px}
+.add-panel h3{font-size:13px;font-weight:500;margin:0 0 14px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.14em;color:var(--fg-2)}
+.add-panel .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.add-panel .field label{font-family:var(--mono);font-size:10px;color:var(--fg-3);letter-spacing:0.14em;text-transform:uppercase}
+.dinput{height:34px;padding:0 12px;border:1px solid var(--line-2);background:oklch(1 0 0/0.025);border-radius:7px;color:var(--fg);font-size:13px;outline:0;transition:border-color 120ms,box-shadow 120ms;width:100%}
+.dinput:focus{border-color:var(--blue-line);box-shadow:0 0 0 3px oklch(0.74 0.15 245/0.12)}
+.dinput.area{min-height:64px;padding:8px 12px;resize:vertical;font-family:var(--sans);height:auto}
+.dinput::placeholder{color:var(--fg-4)}
+.prio-seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:3px;background:oklch(1 0 0/0.025);border:1px solid var(--line-2);border-radius:8px}
+.prio-seg button{background:transparent;border:0;color:var(--fg-2);font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;padding:6px 0;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:all 120ms}
+.prio-seg button:hover{color:var(--fg-1);background:oklch(1 0 0/0.04)}
+.prio-seg button.on{background:oklch(1 0 0/0.07);color:var(--fg)}
+.prio-seg button .pip{width:6px;height:6px;border-radius:50%;background:var(--fg-4)}
+.prio-seg button.on.high .pip{background:var(--red);box-shadow:0 0 6px var(--red)}
+.prio-seg button.on.med .pip{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.prio-seg button.on.low .pip{background:var(--blue);box-shadow:0 0 6px var(--blue)}
+.add-panel .footer{font-family:var(--mono);font-size:10px;color:var(--fg-4);margin-top:12px;letter-spacing:0.12em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.add-panel .footer svg{width:11px;height:11px}
+.summary-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:12px}
+.summary-card h3{font-size:13px;font-weight:500;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.14em;color:var(--fg-2);margin:0 0 14px}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-family:var(--mono);font-size:12px;color:var(--fg-2)}
+.summary-row:last-child{border-bottom:none} .summary-row b{color:var(--fg);font-weight:500}
+.summary-row .l{display:inline-flex;align-items:center;gap:8px}
+.summary-row .l .pip{width:7px;height:7px;border-radius:50%}
+.summary-row .l .pip.high{background:var(--red)} .summary-row .l .pip.med{background:var(--amber)} .summary-row .l .pip.low{background:var(--blue)}
+/* Notes */
+.notes-shell{display:grid;grid-template-columns:1fr 280px;gap:16px}
+.notes-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.notes-bar{height:42px;padding:0 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);background:oklch(1 0 0/0.015)}
+.notes-bar .nfile{font-family:var(--mono);font-size:11.5px;color:var(--fg-1);display:inline-flex;align-items:center;gap:8px}
+.notes-bar .nfile svg{width:13px;height:13px;color:var(--fg-3)}
+.notes-bar .nsave{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--fg-3);letter-spacing:0.16em;text-transform:uppercase;display:inline-flex;align-items:center;gap:7px}
+.notes-bar .nsave .d{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+.notes-bar .nsave.saving .d{background:var(--amber);box-shadow:0 0 6px var(--amber);animation:pulse-dot 1s infinite}
+.notes-bar .nsave.saving{color:var(--amber)}
+.notes-body{display:grid;grid-template-columns:48px 1fr}
+.gutter{background:oklch(0.16 0.014 255);border-right:1px solid var(--line);padding:16px 8px;font-family:var(--mono);font-size:11px;color:var(--fg-4);text-align:right;user-select:none;line-height:1.7;white-space:pre}
+.notes-ta{width:100%;min-height:520px;border:0;outline:0;background:transparent;color:var(--fg);font-family:var(--mono);font-size:12.5px;padding:16px 18px;resize:vertical;line-height:1.7}
+.notes-ta::placeholder{color:var(--fg-4)}
+.notes-side{display:flex;flex-direction:column;gap:12px}
+.note-mini{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.note-mini h4{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;color:var(--fg-3);margin:0 0 10px}
+.note-mini ul{list-style:none;margin:0;padding:0}
+.note-mini li{display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-family:var(--mono);font-size:11.5px;color:var(--fg-2);border-bottom:1px dashed var(--line)}
+.note-mini li:last-child{border-bottom:none}
+.note-mini li .k{color:var(--blue);flex-shrink:0;margin-top:1px}
+/* Misc */
+.empty{padding:48px 24px;text-align:center;color:var(--fg-3);font-family:var(--mono);font-size:12px;letter-spacing:0.04em}
+.empty .glyph{font-size:26px;color:var(--green);margin-bottom:8px}
+/* Loading */
+.loading-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:var(--bg-0);z-index:999}
+.loading-screen .spinner{width:32px;height:32px;border:2px solid var(--line-2);border-top-color:var(--blue);border-radius:50%;animation:spin 0.8s linear infinite}
+.loading-screen .lmsg{font-family:var(--mono);font-size:12px;color:var(--fg-3);letter-spacing:0.1em}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Tweaks */
+.twk-panel{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:280px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:oklch(0.185 0.014 255/0.95);color:var(--fg-1);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line-2);border-radius:14px;box-shadow:0 12px 40px oklch(0 0 0/0.5);font-size:11.5px;overflow:hidden}
+.twk-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 10px 14px;border-bottom:1px solid var(--line)}
+.twk-hd b{font-size:12px;font-weight:600;color:var(--fg)}
+.twk-x{appearance:none;border:0;background:transparent;color:var(--fg-3);width:22px;height:22px;border-radius:6px;font-size:13px;display:grid;place-items:center}
+.twk-x:hover{background:oklch(1 0 0/0.08);color:var(--fg)}
+.twk-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.twk-sect{font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--fg-3);padding:10px 0 0}
+.twk-row{display:flex;flex-direction:column;gap:5px}
+.twk-lbl{display:flex;justify-content:space-between;color:var(--fg-2);font-weight:500}
+.twk-seg{position:relative;display:flex;padding:2px;border-radius:8px;background:oklch(1 0 0/0.06);user-select:none}
+.twk-seg-thumb{position:absolute;top:2px;bottom:2px;border-radius:6px;background:oklch(1 0 0/0.12);box-shadow:0 1px 2px oklch(0 0 0/0.3);transition:left .15s,width .15s}
+.twk-seg button{appearance:none;position:relative;z-index:1;flex:1;border:0;background:transparent;color:inherit;font:inherit;font-weight:500;min-height:22px;border-radius:6px;padding:4px 6px}
+.twk-sel{height:30px;padding:0 10px;border:1px solid var(--line-2);background:oklch(1 0 0/0.025);border-radius:7px;color:var(--fg-1);font:inherit;font-size:12px;outline:0;width:100%}
+/* Theme switcher */
+.theme-swatcher{display:flex;align-items:center;gap:3px;padding:3px;background:oklch(0 0 0/0.18);border:1px solid var(--blue-line);border-radius:9px;box-shadow:0 0 0 1px oklch(1 0 0/0.04) inset,0 0 14px var(--glow);transition:border-color 0.35s,box-shadow 0.35s}
+.theme-btn{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:6px;border:1px solid transparent;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--fg-3);cursor:pointer;background:transparent;transition:all 140ms;white-space:nowrap}
+.theme-btn:hover{color:var(--fg-1);background:oklch(1 0 0/0.06)}
+.theme-btn.active{color:var(--fg);background:oklch(1 0 0/0.1);border-color:var(--blue-line);box-shadow:0 0 12px var(--blue-soft),0 0 0 1px var(--blue-soft) inset}
+.theme-btn .pip{width:7px;height:7px;border-radius:50%;flex-shrink:0;transition:box-shadow 0.35s}
+.theme-btn[data-t='blue'] .pip{background:oklch(0.74 0.15 245)}
+.theme-btn[data-t='violet'] .pip{background:oklch(0.72 0.22 295)}
+.theme-btn[data-t='green'] .pip{background:oklch(0.78 0.16 150)}
+.theme-btn[data-t='amber'] .pip{background:oklch(0.74 0.32 350)}
+.theme-btn.active .pip{box-shadow:0 0 8px currentColor;background:var(--blue)}
+body[data-density='compact'] .row{height:44px}
+body[data-density='compact'] .debt-row{height:42px}
+body[data-density='compact'] .kpi{padding:10px 14px 9px}
+body[data-density='compact'] .kpi .val{font-size:24px}
+body[data-density='compact'] .shell{padding:18px 24px 48px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useMemo,useEffect,useRef,useCallback} = React;
+
+async function api(path,opts){
+  const r=await fetch(path,opts);
+  if(!r.ok) throw new Error(path+' '+r.status);
+  return r.json();
+}
+function relTime(iso){
+  const d=(Date.now()-new Date(iso).getTime())/1000;
+  if(d<60) return Math.round(d)+'с назад';
+  if(d<3600) return Math.round(d/60)+'м назад';
+  if(d<86400) return Math.round(d/3600)+'ч назад';
+  return Math.round(d/86400)+'д назад';
+}
+function fmtDate(iso){
+  if(!iso) return '—';
+  return new Date(iso).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+
+/* Icons */
+const Ic=({d,size=14,fill=false,sw=1.6,children})=>(
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={fill?'currentColor':'none'}
+       stroke={fill?'none':'currentColor'} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {d?<path d={d}/>:children}
+  </svg>
+);
+const Icon={
+  Search: p=><Ic {...p}><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></Ic>,
+  Refresh:p=><Ic {...p}><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/></Ic>,
+  ExtLink:p=><Ic {...p}><path d="M14 4h6v6"/><path d="M20 4L10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></Ic>,
+  Chevron:p=><Ic {...p} d="M9 5l7 7-7 7"/>,
+  Plus:   p=><Ic {...p} d="M12 5v14M5 12h14"/>,
+  Check:  p=><Ic {...p} d="M5 12.5l4.5 4.5L19 7" sw={2.4}/>,
+  X:      p=><Ic {...p} d="M6 6l12 12M18 6L6 18"/>,
+  Tri:    p=><Ic {...p}><path d="M12 4l9.5 16h-19L12 4z"/><path d="M12 10v5"/><circle cx="12" cy="17.6" r=".7" fill="currentColor"/></Ic>,
+  Bolt:   p=><Ic {...p} d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill={true}/>,
+  Clock:  p=><Ic {...p}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></Ic>,
+  Doc:    p=><Ic {...p}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></Ic>,
+  Layers: p=><Ic {...p}><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 18l9 5 9-5"/></Ic>,
+  Hash:   p=><Ic {...p} d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>,
+  Save:   p=><Ic {...p}><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></Ic>,
+  Tag:    p=><Ic {...p}><path d="M21 12.5L12.5 21a2 2 0 0 1-3 0L3 14.5V3h11.5L21 9.5a2 2 0 0 1 0 3z"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/></Ic>,
+};
+
+function Sparkline({data,w=120,h=22}){
+  if(!data||data.length<2) return null;
+  const pts=data.map((v,i)=>[(i/(data.length-1))*w,v?2:h-2]);
+  const path=pts.map(([x,y],i)=>(i===0?'M':'L')+x.toFixed(1)+' '+y.toFixed(1)).join(' ');
+  return(
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{display:'block'}}>
+      {pts.map(([x,y],i)=><circle key={i} cx={x} cy={y} r="1.6" fill={data[i]?'oklch(0.78 0.14 155)':'oklch(0.7 0.19 22)'} opacity={i===pts.length-1?1:0.6}/>)}
+      <path d={path} stroke="oklch(1 0 0/0.18)" strokeWidth="1" fill="none"/>
+    </svg>
+  );
+}
+function StatusBadge({status}){
+  const cls={P:'pass',F:'fail',I:'run',S:'skip'}[status]||'skip';
+  const lbl={P:'PASS',F:'FAIL',I:'RUN',S:'SKIP'}[status]||'—';
+  return <span className={'sbadge '+cls}><span className="d"/>{lbl}</span>;
+}
+function OutcomeMini({outcome}){
+  const m={Passed:['pass','PASS'],Failed:['fail','FAIL'],Blocked:['blk','BLK'],Skipped:['skip','SKIP'],InProgress:['run','RUN']};
+  const[cls,lbl]=m[outcome]||['skip','—'];
+  return <span className={'outcome-mini '+cls}>{lbl}</span>;
+}
+function PFSBar({passed,failed,blocked,skipped,total}){
+  const fail=(failed||0)+(blocked||0);
+  const p=total?(passed/total)*100:0, f=total?(fail/total)*100:0, s=total?(skipped/total)*100:0;
+  return(
+    <div className="pfs">
+      <div className="nums"><span className="p">{passed}</span><span className="sl">/</span><span className="f">{fail}</span><span className="sl">/</span><span className="s">{skipped}</span></div>
+      <div className="bar"><i className="p" style={{width:p+'%'}}/><i className="f" style={{width:f+'%'}}/><i className="s" style={{width:s+'%'}}/></div>
+    </div>
+  );
+}
+function TestRow({t}){
+  return(
+    <div className="titem">
+      <div><OutcomeMini outcome={t.outcome}/></div>
+      <div className="tname" title={t.name}>{t.name}</div>
+      <div className="tcfg">{t.configuration||''}</div>
+      <div></div>
+    </div>
+  );
+}
+function Kpi({label,accent,value,delta,deltaDir}){
+  return(
+    <div className="kpi">
+      <div className="label"><span className={'pip '+(accent||'')}/>{label}</div>
+      <div className={'val '+(accent||'')}>{value}</div>
+      {delta&&<div className="delta"><span className={deltaDir==='up'?'up':deltaDir==='down'?'down':''}>{deltaDir==='up'?'▲':deltaDir==='down'?'▼':'·'} <b>{delta}</b></span></div>}
+    </div>
+  );
+}
+
+/* Tweaks */
+function useTweaks(d){const[v,s]=useState(d);const set=useCallback((k,val)=>s(p=>({...p,[k]:val})),[]);return[v,set];}
+function TweaksPanel({children}){
+  const[open,setOpen]=useState(false);
+  useEffect(()=>{
+    const h=e=>{if(e?.data?.type==='__activate_edit_mode')setOpen(true);if(e?.data?.type==='__deactivate_edit_mode')setOpen(false);};
+    window.addEventListener('message',h);window.parent.postMessage({type:'__edit_mode_available'},'*');
+    return()=>window.removeEventListener('message',h);
+  },[]);
+  if(!open)return null;
+  return(
+    <div className="twk-panel">
+      <div className="twk-hd"><b>Внешний вид</b><button className="twk-x" onClick={()=>{setOpen(false);window.parent.postMessage({type:'__edit_mode_dismissed'},'*');}}>✕</button></div>
+      <div className="twk-body">{children}</div>
+    </div>
+  );
+}
+function TweakSection({label}){return <div className="twk-sect">{label}</div>;}
+function TweakSelect({label,value,options,onChange}){
+  return(<div className="twk-row"><div className="twk-lbl"><span>{label}</span></div>
+    <select className="twk-sel" value={value} onChange={e=>onChange(e.target.value)}>
+      {options.map(o=><option key={o} value={o}>{o}</option>)}
+    </select></div>);
+}
+function TweakRadio({label,value,options,onChange}){
+  const idx=options.indexOf(value),n=options.length;
+  return(<div className="twk-row"><div className="twk-lbl"><span>{label}</span></div>
+    <div className="twk-seg">
+      <div className="twk-seg-thumb" style={{left:`calc(2px + ${idx}*(100% - 4px)/${n})`,width:`calc((100% - 4px)/${n})`}}/>
+      {options.map(o=><button key={o} type="button" onClick={()=>onChange(o)}>{o}</button>)}
+    </div></div>);
+}
+
+/* Theme Switcher */
+function ThemeSwitcher({accent,onChange}){
+  const themes=[
+    {id:'blue',   label:'BLU'},
+    {id:'violet', label:'VIO'},
+    {id:'green',  label:'GRN'},
+    {id:'amber',  label:'PNK'},
+  ];
+  return(
+    <div className="theme-swatcher">
+      {themes.map(th=>(
+        <button key={th.id} type="button"
+          className={'theme-btn'+(accent===th.id?' active':'')}
+          data-t={th.id}
+          onClick={()=>onChange(th.id)}
+        >
+          <span className="pip"/>{th.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* Header */
+function Header({flaky,win,healthMsg,onRefresh,testItUrl,accent,onAccentChange}){
+  return(
+    <header className="hdr">
+      <div className="hdr-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+      <div className="hdr-title">
+        <div className="name">QA Dashboard <span className="pill"><span className="d"/>TestIT · ONLINE</span></div>
+        <div className="sub">источник: <b>TestIT</b> · окно флаки <b>{win} прогонов</b> · <b>{healthMsg}</b></div>
+      </div>
+      <div className="right">
+        <ThemeSwitcher accent={accent} onChange={onAccentChange}/>
+        <button className="btn" onClick={onRefresh}><Icon.Refresh/> Обновить</button>
+        <a className="btn primary" href={testItUrl} target="_blank" rel="noopener noreferrer"><Icon.ExtLink/> Открыть в TestIT</a>
+      </div>
+    </header>
+  );
+}
+
+/* KPI strip */
+function KpiStrip({jobs,flaky}){
+  const ok=jobs.filter(j=>j.status==='P').length, bad=jobs.filter(j=>j.status==='F').length, run=jobs.filter(j=>j.status==='I').length;
+  const sP=jobs.reduce((s,j)=>s+(j.passed||0),0), sA=jobs.reduce((s,j)=>s+(j.total||0)-(j.skipped||0),0);
+  const rate=sA?Math.round(sP/sA*100):0;
+  return(
+    <div className="kpis">
+      <Kpi label="Прогонов сегодня" value={jobs.length}/>
+      <Kpi label="Зелёных" value={ok} accent="green" delta={rate+'%'} deltaDir="up"/>
+      <Kpi label="Красных" value={bad} accent="red"/>
+      <Kpi label="В работе" value={run} accent="blue"/>
+      <Kpi label="Флаки" value={flaky.length} accent="amber"/>
+    </div>
+  );
+}
+
+/* Tabs */
+function Tabs({value,onChange,jobsCount,flakyCount,debtCount}){
+  const items=[
+    {id:'results',label:'Результаты',count:jobsCount,icon:<Icon.Layers/>},
+    {id:'flaky',label:'Флаки',count:flakyCount,icon:<Icon.Tri/>,cls:'amber'},
+    {id:'debt',label:'Тех-долг',count:debtCount,icon:<Icon.Bolt/>},
+    {id:'notes',label:'Заметки',icon:<Icon.Doc/>},
+  ];
+  return(
+    <div className="tabs">
+      {items.map(it=>(
+        <button key={it.id} className={'tab'+(value===it.id?' is-active':'')} onClick={()=>onChange(it.id)}>
+          {it.icon} {it.label}
+          {it.count!=null&&<span className={'count '+(it.cls||'')}>{it.count}</span>}
+        </button>
+      ))}
+      <span className="spacer"/><span className="meta">CI · TestIT</span>
+    </div>
+  );
+}
+
+/* Expand tests (lazy API load) */
+function ExpandTests({runId}){
+  const[tests,setTests]=useState(null),[loading,setLoad]=useState(true),[err,setErr]=useState(null);
+  useEffect(()=>{
+    if(!runId){setLoad(false);return;}
+    api('/api/runs/'+runId+'/results').then(d=>{setTests(d);setLoad(false);}).catch(e=>{setErr(e.message);setLoad(false);});
+  },[runId]);
+  if(loading)return <div className="expand empty">загрузка тестов…</div>;
+  if(err)return <div className="expand empty">ошибка: {err}</div>;
+  if(!tests||!tests.length)return <div className="expand empty">в прогоне нет результатов или он ещё выполняется</div>;
+  return <div className="expand">{tests.map((t,i)=><TestRow key={t.id||i} t={t}/>)}</div>;
+}
+
+/* Results tab */
+function parseName(name){const sp=name.indexOf(' ');return sp===-1?{code:name,suffix:''}:{code:name.slice(0,sp),suffix:name.slice(sp+1)};}
+function ResultsTab({jobs}){
+  const[q,setQ]=useState(''),[filter,setFlt]=useState('all'),[open,setOpen]=useState({});
+  const stand=useMemo(()=>jobs.filter(j=>j.job.includes('_224_201')),[jobs]);
+  const counts=useMemo(()=>({all:stand.length,P:stand.filter(j=>j.status==='P').length,F:stand.filter(j=>j.status==='F').length,I:stand.filter(j=>j.status==='I').length,S:stand.filter(j=>j.status==='S').length}),[stand]);
+  const rows=useMemo(()=>stand.filter(j=>{if(q&&!j.job.toLowerCase().includes(q.toLowerCase()))return false;return filter==='all'||j.status===filter;}),[stand,q,filter]);
+  const chip=(id,lbl,pip)=><button className={'filter-chip'+(filter===id?' is-active':'')} onClick={()=>setFlt(id)}>{pip&&<span className={'pip '+pip}/>}{lbl} <span style={{color:'var(--fg-3)'}}>{counts[id]}</span></button>;
+  return(
+    <div>
+      <div className="controls">
+        <div className="search"><Icon.Search/><input placeholder="поиск по имени джобы…" value={q} onChange={e=>setQ(e.target.value)}/></div>
+        {chip('all','ВСЕ')}{chip('P','PASS','green')}{chip('F','FAIL','red')}{chip('I','RUN','blue')}{chip('S','SKIP','skip')}
+      </div>
+      <div className="table">
+        <div className="row head"><div/><div>статус</div><div>джоба</div><div>p / f / s</div><div>тренд · 10</div><div>длительность</div><div>последний</div><div/></div>
+        {rows.length===0?<div className="empty">ничего не нашлось</div>:rows.map(j=>{
+          const jid=j.id||j.runId||j.job;
+          const isOpen=!!open[jid];
+          const{code,suffix}=parseName(j.job);
+          return(<React.Fragment key={jid}>
+            <div className="row" onClick={()=>setOpen(o=>({...o,[jid]:!o[jid]}))}>
+              <div className={'caret'+(isOpen?' open':'')}><Icon.Chevron size={12}/></div>
+              <div><StatusBadge status={j.status}/></div>
+              <div className="row-info">
+                <div className="jname">{code}</div>
+                <div className="jsub">{j.state&&<span>{j.state}</span>}{j.state&&j.tags&&<span className="sep">·</span>}{j.tags&&<span>{j.tags}</span>}{(j.state||j.tags)&&suffix?<span className="sep">·</span>:null}{suffix&&<span style={{color:'var(--fg-3)'}}>{suffix}</span>}</div>
+              </div>
+              <div><PFSBar {...j}/></div>
+              <div><Sparkline data={j.trend} w={120} h={22}/></div>
+              <div className="duration-cell">{j.duration||'—'}</div>
+              <div className="date-cell"><div>{fmtDate(j.startedDate)}</div>{j.startedDate&&<div className="rel">{relTime(j.startedDate)}</div>}</div>
+              <div>{j.runUrl&&<a className="ext-link" href={j.runUrl} onClick={e=>e.stopPropagation()} target="_blank" rel="noopener noreferrer" title="Открыть в TestIT"><Icon.ExtLink/></a>}</div>
+            </div>
+            {isOpen&&<ExpandTests runId={j.runId}/>}
+          </React.Fragment>);
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* Expand tests for flaky (lazy) */
+function ExpandTestsFlaky({runId}){
+  const[tests,setTests]=useState(null),[loading,setLoad]=useState(true),[err,setErr]=useState(null);
+  useEffect(()=>{
+    if(!runId){setLoad(false);return;}
+    api('/api/runs/'+runId+'/results').then(d=>{setTests(d);setLoad(false);}).catch(e=>{setErr(e.message);setLoad(false);});
+  },[runId]);
+  if(loading)return <div style={{padding:'14px 24px',fontFamily:'var(--mono)',fontSize:11,color:'var(--fg-3)'}}>загрузка…</div>;
+  if(err)return <div style={{padding:'14px 24px',fontFamily:'var(--mono)',fontSize:11,color:'var(--red)'}}>ошибка: {err}</div>;
+  if(!tests||!tests.length)return <div style={{padding:'14px 24px',fontFamily:'var(--mono)',fontSize:11,color:'var(--fg-3)'}}>нет тестов</div>;
+  return <div className="fexpand">{tests.map((t,i)=><TestRow key={t.id||i} t={t}/>)}</div>;
+}
+
+/* Flaky tab */
+function FlakyTab({flaky,win}){
+  const[open,setOpen]=useState({});
+  if(!flaky.length)return(<div className="empty"><div className="glyph">✓</div>нестабильных джоб не обнаружено в окне последних {win} прогонов</div>);
+  return(
+    <div>
+      <div className="intro">
+        <span className="ic"><Icon.Tri size={18}/></span>
+        <div className="desc">Джоба попадает сюда, если в её последних <b>{win}</b> прогонах есть и зелёные, и красные. Клик по карточке — тесты последнего прогона; клик по ячейке — открыть прогон в TestIT.</div>
+      </div>
+      <div className="fcards">
+        {flaky.map(f=>{
+          const fid=f.id||f.job,isOpen=!!open[fid];
+          const{code:fjCode,suffix:fjSuffix}=parseName(f.job||'');
+          return(
+            <div key={fid} className="fcard">
+              <div className="fcard-head" onClick={()=>setOpen(o=>({...o,[fid]:!o[fid]}))}>
+                <div className="fcard-info">
+                  <div className="ttl">{fjCode}</div>
+                  <div className="sub">
+                    {fjSuffix&&<><span style={{color:'var(--fg-3)'}}>{fjSuffix}</span><span className="sep">·</span></>}
+                    {f.component&&<><span className="tag-stk">{f.component}</span><span className="sep">·</span></>}
+                    {f.suspectedTest?<span>подозрение: <span style={{color:'var(--fg-1)'}}>{f.suspectedTest}</span></span>:<span>окно последних {f.windowSize} прогонов</span>}
+                  </div>
+                </div>
+                <div className="chain">
+                  {(f.runs||[]).map((r,i)=>(
+                    <a key={i} className={'cell '+(r.status||'').toLowerCase()+(i===f.runs.length-1?' last':'')}
+                       href={r.runUrl||'#'} onClick={e=>e.stopPropagation()} target="_blank" rel="noopener noreferrer"
+                       title={(r.status||'')+(r.date?' · '+fmtDate(r.date):'')+(i===f.runs.length-1?' (последний)':'')}>
+                      {(r.status||'').charAt(0)}
+                    </a>
+                  ))}
+                  <span className="chain-arrow">старее → новее</span>
+                </div>
+                <div className="flake-rate"><div className="v">{f.flakeRate}%</div><div className="l">flake rate</div></div>
+              </div>
+              <div className="fcard-meta">
+                <span className="item"><b style={{color:'var(--green)'}}>{f.passes}</b> зелёных из {f.windowSize}</span>
+                <span className="item"><b style={{color:'var(--red)'}}>{f.fails}</b> красных из {f.windowSize}</span>
+                <span className="item">последний флап: <b className="ago">{f.runsAgo===0?'в последнем прогоне':f.runsAgo==null?'—':f.runsAgo+' прогонов назад'}</b></span>
+                {f.lastRunUrl&&<a className="link" href={f.lastRunUrl} onClick={e=>e.stopPropagation()} target="_blank" rel="noopener noreferrer">открыть последний прогон <Icon.ExtLink size={11}/></a>}
+              </div>
+              {isOpen&&<ExpandTestsFlaky runId={f.lastRunId}/>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* Debt tab */
+function DebtTab({onCountChange}){
+  const[items,setItems]=useState([]),[ready,setReady]=useState(false);
+  const[title,setTitle]=useState(''),[prio,setPrio]=useState('med'),[area,setArea]=useState(''),[effort,setEffort]=useState('M');
+  const load=useCallback(async()=>{try{const d=await api('/api/debt');setItems(d);}catch(e){}setReady(true);},[]);
+  useEffect(()=>{load();},[]);
+  useEffect(()=>{onCountChange&&onCountChange(items.filter(i=>!i.done).length);},[items]);
+  const sorted=useMemo(()=>{const ord={high:0,med:1,low:2};return[...items].sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;return(ord[a.prio]||0)-(ord[b.prio]||0);});},[items]);
+  const counts=useMemo(()=>({high:items.filter(i=>i.prio==='high'&&!i.done).length,med:items.filter(i=>i.prio==='med'&&!i.done).length,low:items.filter(i=>i.prio==='low'&&!i.done).length,done:items.filter(i=>i.done).length,total:items.length}),[items]);
+  async function add(){
+    if(!title.trim())return;
+    try{await api('/api/debt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title.trim(),prio,area:area.trim()||'misc',effort})});setTitle('');setArea('');load();}catch(e){}
+  }
+  async function toggle(id,done){
+    try{await api('/api/debt/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({done:!done})});setItems(s=>s.map(i=>i.id===id?{...i,done:!done}:i));}catch(e){}
+  }
+  async function remove(id){
+    try{await api('/api/debt/'+id,{method:'DELETE'});setItems(s=>s.filter(i=>i.id!==id));}catch(e){}
+  }
+  return(
+    <div className="layout-2">
+      <div className="debt-list">
+        <div className="debt-head"><div/><div>prio</div><div>задача</div><div>область</div><div>добавлено</div><div>усилие</div><div/></div>
+        {!ready?<div className="empty">загрузка…</div>:sorted.length===0?<div className="empty">тех-долг чист — добавь первую задачу справа</div>:sorted.map(i=>(
+          <div key={i.id} className={'debt-row'+(i.done?' done':'')}>
+            <div className={'check'+(i.done?' is-checked':'')} onClick={()=>toggle(i.id,i.done)}><Icon.Check size={11}/></div>
+            <div className={'prio-dot '+(i.prio||'low')}/>
+            <div className="dtitle" title={i.title}>{i.title}</div>
+            <div><span className="darea">{i.area||'—'}</span></div>
+            <div className="dwhen">{i.addedAt?relTime(i.addedAt):'—'}</div>
+            <div className="deffort"><Icon.Clock size={12}/>{i.effort||'—'}</div>
+            <button className="dx" onClick={()=>remove(i.id)} title="Удалить"><Icon.X/></button>
+          </div>
+        ))}
+      </div>
+      <div>
+        <div className="add-panel">
+          <h3>+ Новая задача</h3>
+          <div className="field"><label>заголовок</label><textarea className="dinput area" placeholder="кратко, в одном предложении" value={title} onChange={e=>setTitle(e.target.value)}/></div>
+          <div className="field"><label>приоритет</label>
+            <div className="prio-seg">
+              <button className={prio==='high'?'on high':''} onClick={()=>setPrio('high')}><span className="pip"/>High</button>
+              <button className={prio==='med'?'on med':''} onClick={()=>setPrio('med')}><span className="pip"/>Med</button>
+              <button className={prio==='low'?'on low':''} onClick={()=>setPrio('low')}><span className="pip"/>Low</button>
+            </div>
+          </div>
+          <div className="field"><label>область</label><input className="dinput" placeholder="checkout, payments…" value={area} onChange={e=>setArea(e.target.value)}/></div>
+          <div className="field"><label>усилие</label>
+            <div className="prio-seg">
+              <button className={effort==='S'?'on low':''} onClick={()=>setEffort('S')}>S</button>
+              <button className={effort==='M'?'on med':''} onClick={()=>setEffort('M')}>M</button>
+              <button className={effort==='L'?'on high':''} onClick={()=>setEffort('L')}>L</button>
+            </div>
+          </div>
+          <button className="btn primary" style={{width:'100%',justifyContent:'center'}} onClick={add}><Icon.Plus/> Добавить в долг</button>
+          <div className="footer"><Icon.Save/> Сохраняется в базе</div>
+        </div>
+        <div className="summary-card">
+          <h3>Итого</h3>
+          <div className="summary-row"><div className="l"><span className="pip high"/>High · открыто</div><b style={{color:'var(--red)'}}>{counts.high}</b></div>
+          <div className="summary-row"><div className="l"><span className="pip med"/>Med · открыто</div><b style={{color:'var(--amber)'}}>{counts.med}</b></div>
+          <div className="summary-row"><div className="l"><span className="pip low"/>Low · открыто</div><b style={{color:'var(--blue)'}}>{counts.low}</b></div>
+          <div className="summary-row"><div>Завершено</div><b style={{color:'var(--green)'}}>{counts.done} / {counts.total}</b></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* Notes tab */
+function NotesTab(){
+  const[text,setText]=useState(''),[saving,setSave]=useState(false),[msg,setMsg]=useState('загрузка…');
+  const timer=useRef(null);
+  useEffect(()=>{api('/api/notes').then(d=>{setText(d.text||'');setMsg('сохранено');}).catch(()=>setMsg('ошибка загрузки'));},[]);
+  function onChange(e){
+    const v=e.target.value; setText(v); setSave(true); clearTimeout(timer.current);
+    timer.current=setTimeout(async()=>{
+      try{await api('/api/notes',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:v})});setMsg('сохранено · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));}
+      catch{setMsg('ошибка сохранения');}
+      setSave(false);
+    },700);
+  }
+  const lines=text.split('\n').length, words=text.trim().split(/\s+/).filter(Boolean).length;
+  const gutter=Array.from({length:Math.max(lines,36)},(_,i)=>i+1).join('\n');
+  const today=new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'}).toLowerCase();
+  return(
+    <div className="notes-shell">
+      <div className="notes-card">
+        <div className="notes-bar">
+          <span className="nfile"><Icon.Doc/> qa-notes / {today}.md</span>
+          <span className={'nsave'+(saving?' saving':'')}><span className="d"/>{saving?'сохранение…':msg}</span>
+        </div>
+        <div className="notes-body">
+          <pre className="gutter">{gutter}</pre>
+          <textarea className="notes-ta" value={text} onChange={onChange} spellCheck={false} placeholder="// заметки по прогонам, гипотезы, разбор флаков…"/>
+        </div>
+      </div>
+      <div className="notes-side">
+        <div className="note-mini"><h4>Статистика</h4><ul>
+          <li><span className="k"><Icon.Hash size={11}/></span>{lines} строк</li>
+          <li><span className="k"><Icon.Hash size={11}/></span>{words} слов</li>
+          <li><span className="k"><Icon.Hash size={11}/></span>{text.length} символов</li>
+        </ul></div>
+        <div className="note-mini"><h4>Шорткаты</h4><ul>
+          <li><span className="kbd">⌘ S</span> сохранить</li>
+          <li><span className="kbd">⌘ Z</span> отменить</li>
+          <li><span className="kbd">⌘ /</span> чек-лист</li>
+        </ul></div>
+        <div className="note-mini"><h4>Сниппеты</h4><ul>
+          <li><span className="k"><Icon.Tag size={11}/></span>/flaky · разбор флака</li>
+          <li><span className="k"><Icon.Tag size={11}/></span>/repro · шаги воспроизведения</li>
+          <li><span className="k"><Icon.Tag size={11}/></span>/hyp · гипотеза</li>
+        </ul></div>
+      </div>
+    </div>
+  );
+}
+
+/* Loading / Error */
+function LoadingScreen({msg}){return(<div className="loading-screen"><div className="spinner"/><div className="lmsg">{msg||'подключение к TestIT…'}</div></div>);}
+
+/* Offline banner */
+function OfflineBanner({msg,onRetry}){
+  return(
+    <div style={{display:'flex',alignItems:'center',gap:12,padding:'10px 16px',background:'oklch(0.7 0.19 22/0.08)',border:'1px solid oklch(0.7 0.19 22/0.3)',borderRadius:10,marginBottom:18,fontFamily:'var(--mono)',fontSize:12,color:'var(--fg-1)'}}>
+      <span style={{color:'var(--red)',flexShrink:0,fontSize:16}}>⚠</span>
+      <span style={{flex:1}}><b style={{color:'var(--red)'}}>TestIT недоступен</b> — {msg}. Тех-долг и заметки работают в обычном режиме.</span>
+      <button className="btn" onClick={onRetry} style={{flexShrink:0}}><Icon.Refresh size={12}/> Повторить</button>
+    </div>
+  );
+}
+
+/* App */
+function App(){
+  const[ready,setReady]=useState(false),[offlineMsg,setOfflineMsg]=useState(null),[loadMsg,setLoadMsg]=useState('подключение к TestIT…');
+  const[jobs,setJobs]=useState([]),[flaky,setFlaky]=useState([]),[win,setWin]=useState(5),[healthMsg,setHealthMsg]=useState('');
+  const[testItUrl,setTestItUrl]=useState('https://testit.office.bercut.ru');
+  const[tab,setTab]=useState('results'),[debtCount,setDebtCnt]=useState(0),[t,setTweak]=useTweaks({accent:'blue',density:'regular'});
+  const load=useCallback(async()=>{
+    if(!ready){setLoadMsg('подключение к TestIT…');}
+    setOfflineMsg(null);
+    try{
+      const h=await api('/api/health').catch(()=>({window:5,testit:false}));
+      setWin(h.window||5);
+      if(h.testit_url)setTestItUrl(h.testit_url);
+      if(!h.testit){
+        setHealthMsg('TestIT недоступен');
+        setOfflineMsg('нет связи с TestIT, данные не загружены');
+        setReady(true);return;
+      }
+      setHealthMsg('связь с TestIT: ок');
+      setLoadMsg('загрузка прогонов…');
+      const[j,f]=await Promise.all([
+        api('/api/jobs').catch(()=>[]),
+        api('/api/flaky').catch(()=>[]),
+      ]);
+      setJobs(j);setFlaky(f);setReady(true);
+    }catch(e){
+      setOfflineMsg(e.message);
+      setHealthMsg('нет связи с сервером');
+      setReady(true);
+    }
+  },[ready]);
+  useEffect(()=>{load();},[]);
+  useEffect(()=>{document.body.dataset.accent=t.accent;document.body.dataset.density=t.density;},[t.accent,t.density]);
+  if(!ready) return <LoadingScreen msg={loadMsg}/>;
+  return(
+    <div className="shell">
+      <Header flaky={flaky} win={win} healthMsg={healthMsg} onRefresh={load} testItUrl={testItUrl} accent={t.accent} onAccentChange={v=>setTweak('accent',v)}/>
+      {offlineMsg&&<OfflineBanner msg={offlineMsg} onRetry={load}/>}
+      <KpiStrip jobs={jobs} flaky={flaky}/>
+      <Tabs value={tab} onChange={setTab} jobsCount={jobs.length} flakyCount={flaky.length} debtCount={debtCount}/>
+      {tab==='results'&&<ResultsTab jobs={jobs}/>}
+      {tab==='flaky'&&<FlakyTab flaky={flaky} win={win}/>}
+      {tab==='debt'&&<DebtTab onCountChange={setDebtCnt}/>}
+      {tab==='notes'&&<NotesTab/>}
+      <TweaksPanel>
+        <TweakSection label="Акцент"/>
+        <TweakSelect label="Цвет" value={t.accent} options={['blue','violet','green','amber']} onChange={v=>setTweak('accent',v)}/>
+        <TweakSection label="Плотность"/>
+        <TweakRadio label="Размер строк" value={t.density} options={['compact','regular']} onChange={v=>setTweak('density',v)}/>
+      </TweaksPanel>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
