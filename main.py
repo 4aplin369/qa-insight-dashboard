@@ -59,9 +59,19 @@ async def tests():
     return await analysis.get_all_tests()
 
 
+@app.get("/api/jobs")
+async def jobs():
+    return await analysis.get_all_tests()
+
+
 @app.get("/api/flaky")
 async def flaky():
     return await analysis.get_flaky_tests()
+
+
+@app.get("/api/runs/{run_id}/results")
+async def run_results(run_id: str):
+    return await analysis.get_run_results(run_id)
 
 
 @app.post("/api/refresh")

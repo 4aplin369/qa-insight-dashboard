@@ -37,6 +37,11 @@ def _extract_tags(run_name: str) -> str:
     return " · ".join(parts)
 
 
+def _trend(job_runs: list[dict], limit: int = 10) -> list[bool]:
+    statuses = [testit.run_status(r) for r in reversed(job_runs[:limit])]
+    return [s == "P" for s in statuses if s != "I"]
+
+
 def _build(runs: list[dict]) -> dict:
     """
     На вход — список прогонов проекта (новые первыми, как отдал TestIT).
@@ -78,6 +83,7 @@ def _build(runs: list[dict]) -> dict:
             "blocked": blocked,
             "skipped": skipped,
             "total": total,
+            "trend": _trend(job_runs),
             "startedDate": latest.get("startedDate") or latest.get("createdDate"),
             "completedDate": latest.get("completedDate"),
         })
@@ -144,3 +150,27 @@ def get_dashboard(force: bool = False) -> dict:
     _cache["data"] = data
     _cache["ts"] = now
     return data
+
+
+async def get_all_tests(force: bool = False) -> list[dict]:
+    return get_dashboard(force=force)["latest"]
+
+
+async def get_flaky_tests(force: bool = False) -> list[dict]:
+    return get_dashboard(force=force)["flaky"]
+
+
+async def get_run_results(run_id: str) -> list[dict]:
+    results = testit.search_run_results(run_id)
+    return [
+        {
+            "id": r.get("id"),
+            "name": r.get("name") or r.get("autotestGlobalId") or "(без имени)",
+            "outcome": testit.result_outcome(r),
+            "configuration": r.get("configurationName") or r.get("configurationId"),
+            "duration": r.get("duration") or r.get("durationInMs"),
+            "startedOn": r.get("startedOn") or r.get("date") or r.get("createdDate"),
+            "completedOn": r.get("completedOn"),
+        }
+        for r in results
+    ]
