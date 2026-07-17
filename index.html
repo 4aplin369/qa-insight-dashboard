@@ -76,7 +76,7 @@ button{font-family:inherit;cursor:pointer} input,select,textarea{font-family:inh
 .btn.primary:hover{filter:brightness(1.07)}
 .kbd{font-family:var(--mono);font-size:10px;color:var(--fg-2);border:1px solid var(--line-2);background:oklch(1 0 0/0.04);padding:1px 6px;border-radius:4px;display:inline-flex;align-items:center;height:18px}
 /* KPI */
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:22px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 12px;display:flex;flex-direction:column;gap:6px;transition:background 0.35s,border-color 0.35s}
 .kpi .label{font-family:var(--mono);font-size:10px;color:var(--fg-3);letter-spacing:0.16em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
 .kpi .label .pip{width:6px;height:6px;border-radius:50%;background:var(--fg-3)}
@@ -95,6 +95,7 @@ button{font-family:inherit;cursor:pointer} input,select,textarea{font-family:inh
 .tab .count{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--fg-3);background:oklch(1 0 0/0.05);padding:1px 7px;border-radius:999px;border:1px solid var(--line)}
 .tab.is-active .count{color:var(--blue);background:var(--blue-soft);border-color:var(--blue-line)}
 .tab .count.amber{color:var(--amber);background:var(--amber-soft);border-color:var(--amber-line)}
+.tab .count.red{color:var(--red);background:var(--red-soft);border-color:var(--red-line)}
 .tabs .spacer{flex:1} .tabs .meta{font-family:var(--mono);font-size:10.5px;color:var(--fg-3);letter-spacing:0.12em;text-transform:uppercase}
 /* Controls */
 .controls{display:flex;align-items:center;gap:8px;margin-bottom:14px}
@@ -156,9 +157,12 @@ button{font-family:inherit;cursor:pointer} input,select,textarea{font-family:inh
 /* Flaky */
 .intro{display:flex;gap:16px;padding:14px 16px;background:oklch(0.82 0.15 75/0.06);border:1px solid var(--amber-line);border-radius:var(--radius);margin-bottom:16px;font-size:13px;color:var(--fg-1)}
 .intro .ic{color:var(--amber);flex-shrink:0;margin-top:2px} .intro b{font-weight:500;color:var(--fg)} .intro .desc{line-height:1.5}
+.intro.broken{background:oklch(0.7 0.19 22/0.07);border-color:var(--red-line)}
+.intro.broken .ic{color:var(--red)}
 .fcards{display:flex;flex-direction:column;gap:10px}
 .fcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;position:relative}
 .fcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--amber),oklch(0.7 0.18 50));box-shadow:0 0 12px var(--amber)}
+.fcard.broken::before{background:linear-gradient(180deg,var(--red),oklch(0.58 0.18 25));box-shadow:0 0 12px var(--red)}
 .fcard-head{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr auto;gap:22px;align-items:center;padding:18px 20px 16px 24px;cursor:pointer;transition:background 120ms}
 .fcard-head:hover{background:oklch(1 0 0/0.018)}
 .fcard-info .ttl{font-family:var(--mono);font-size:13.5px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -176,6 +180,7 @@ button{font-family:inherit;cursor:pointer} input,select,textarea{font-family:inh
 .chain-arrow{color:var(--fg-4);font-family:var(--mono);font-size:10px;margin-left:4px;letter-spacing:0.1em;white-space:nowrap}
 .flake-rate{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:80px}
 .flake-rate .v{font-family:var(--mono);font-size:24px;font-weight:500;color:var(--amber);letter-spacing:-0.02em;line-height:1}
+.flake-rate .v.red{color:var(--red)}
 .flake-rate .l{font-family:var(--mono);font-size:9.5px;color:var(--fg-3);letter-spacing:0.16em;text-transform:uppercase}
 .fcard-meta{display:flex;gap:22px;padding:0 20px 14px 24px;font-family:var(--mono);font-size:11px;color:var(--fg-3);flex-wrap:wrap;align-items:center}
 .fcard-meta .item{display:inline-flex;align-items:baseline;gap:6px}
@@ -468,7 +473,7 @@ function Header({flaky,win,healthMsg,onRefresh,testItUrl,accent,onAccentChange})
 }
 
 /* KPI strip */
-function KpiStrip({jobs,flaky}){
+function KpiStrip({jobs,flaky,broken}){
   const ok=jobs.filter(j=>j.status==='P').length, bad=jobs.filter(j=>j.status==='F').length, run=jobs.filter(j=>j.status==='I').length;
   const sP=jobs.reduce((s,j)=>s+(j.passed||0),0), sA=jobs.reduce((s,j)=>s+(j.total||0)-(j.skipped||0),0);
   const rate=sA?Math.round(sP/sA*100):0;
@@ -479,15 +484,17 @@ function KpiStrip({jobs,flaky}){
       <Kpi label="Красных" value={bad} accent="red"/>
       <Kpi label="В работе" value={run} accent="blue"/>
       <Kpi label="Флаки" value={flaky.length} accent="amber"/>
+      <Kpi label="Падают" value={broken.length} accent="red"/>
     </div>
   );
 }
 
 /* Tabs */
-function Tabs({value,onChange,jobsCount,flakyCount,debtCount}){
+function Tabs({value,onChange,jobsCount,flakyCount,brokenCount,debtCount}){
   const items=[
     {id:'results',label:'Результаты',count:jobsCount,icon:<Icon.Layers/>},
     {id:'flaky',label:'Флаки',count:flakyCount,icon:<Icon.Tri/>,cls:'amber'},
+    {id:'broken',label:'Падают',count:brokenCount,icon:<Icon.X/>,cls:'red'},
     {id:'debt',label:'Тех-долг',count:debtCount,icon:<Icon.Bolt/>},
     {id:'notes',label:'Заметки',icon:<Icon.Doc/>},
   ];
@@ -616,6 +623,56 @@ function FlakyTab({flaky,win}){
                 {f.lastRunUrl&&<a className="link" href={f.lastRunUrl} onClick={e=>e.stopPropagation()} target="_blank" rel="noopener noreferrer">открыть последний прогон <Icon.ExtLink size={11}/></a>}
               </div>
               {isOpen&&<ExpandTestsFlaky runId={f.lastRunId}/>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* Broken tab */
+function BrokenTab({broken,win}){
+  const[open,setOpen]=useState({});
+  if(!broken.length)return(<div className="empty"><div className="glyph">✓</div>стабильно падающих джоб не обнаружено в окне последних {win} прогонов</div>);
+  return(
+    <div>
+      <div className="intro broken">
+        <span className="ic"><Icon.X size={18}/></span>
+        <div className="desc">Джоба попадает сюда, если последние <b>{win}</b> завершённых прогонов подряд красные. Это не флаки, а стабильная поломка: клик по карточке откроет тесты последнего прогона.</div>
+      </div>
+      <div className="fcards">
+        {broken.map(b=>{
+          const bid=b.id||b.job,isOpen=!!open[bid];
+          const{code,suffix}=parseName(b.job||'');
+          return(
+            <div key={bid} className="fcard broken">
+              <div className="fcard-head" onClick={()=>setOpen(o=>({...o,[bid]:!o[bid]}))}>
+                <div className="fcard-info">
+                  <div className="ttl">{code}</div>
+                  <div className="sub">
+                    {suffix&&<><span style={{color:'var(--fg-3)'}}>{suffix}</span><span className="sep">·</span></>}
+                    <span>{b.fails} красных подряд</span>
+                  </div>
+                </div>
+                <div className="chain">
+                  {(b.runs||[]).map((r,i)=>(
+                    <a key={i} className={'cell '+(r.status||'').toLowerCase()+(i===b.runs.length-1?' last':'')}
+                       href={r.runUrl||'#'} onClick={e=>e.stopPropagation()} target="_blank" rel="noopener noreferrer"
+                       title={(r.status||'')+(r.date?' · '+fmtDate(r.date):'')+(i===b.runs.length-1?' (последний)':'')}>
+                      {(r.status||'').charAt(0)}
+                    </a>
+                  ))}
+                  <span className="chain-arrow">старее → новее</span>
+                </div>
+                <div className="flake-rate"><div className="v red">{b.fails}/{b.windowSize}</div><div className="l">fail streak</div></div>
+              </div>
+              <div className="fcard-meta">
+                <span className="item"><b style={{color:'var(--red)'}}>{b.fails}</b> падений подряд</span>
+                <span className="item">последний: <b className="ago">{fmtDate(b.lastFailedDate)}</b></span>
+                {b.lastRunUrl&&<a className="link" href={b.lastRunUrl} onClick={e=>e.stopPropagation()} target="_blank" rel="noopener noreferrer">открыть последний прогон <Icon.ExtLink size={11}/></a>}
+              </div>
+              {isOpen&&<ExpandTestsFlaky runId={b.lastRunId}/>}
             </div>
           );
         })}
@@ -759,7 +816,7 @@ function OfflineBanner({msg,onRetry}){
 /* App */
 function App(){
   const[ready,setReady]=useState(false),[offlineMsg,setOfflineMsg]=useState(null),[loadMsg,setLoadMsg]=useState('подключение к TestIT…');
-  const[jobs,setJobs]=useState([]),[flaky,setFlaky]=useState([]),[win,setWin]=useState(5),[healthMsg,setHealthMsg]=useState('');
+  const[jobs,setJobs]=useState([]),[flaky,setFlaky]=useState([]),[broken,setBroken]=useState([]),[win,setWin]=useState(5),[healthMsg,setHealthMsg]=useState('');
   const[testItUrl,setTestItUrl]=useState('https://testit.office.bercut.ru');
   const[tab,setTab]=useState('results'),[debtCount,setDebtCnt]=useState(0),[t,setTweak]=useTweaks({accent:'blue',density:'regular'});
   const load=useCallback(async()=>{
@@ -776,11 +833,12 @@ function App(){
       }
       setHealthMsg('связь с TestIT: ок');
       setLoadMsg('загрузка прогонов…');
-      const[j,f]=await Promise.all([
+      const[j,f,b]=await Promise.all([
         api('/api/jobs').catch(()=>[]),
         api('/api/flaky').catch(()=>[]),
+        api('/api/broken').catch(()=>[]),
       ]);
-      setJobs(j);setFlaky(f);setReady(true);
+      setJobs(j);setFlaky(f);setBroken(b);setReady(true);
     }catch(e){
       setOfflineMsg(e.message);
       setHealthMsg('нет связи с сервером');
@@ -794,10 +852,11 @@ function App(){
     <div className="shell">
       <Header flaky={flaky} win={win} healthMsg={healthMsg} onRefresh={load} testItUrl={testItUrl} accent={t.accent} onAccentChange={v=>setTweak('accent',v)}/>
       {offlineMsg&&<OfflineBanner msg={offlineMsg} onRetry={load}/>}
-      <KpiStrip jobs={jobs} flaky={flaky}/>
-      <Tabs value={tab} onChange={setTab} jobsCount={jobs.length} flakyCount={flaky.length} debtCount={debtCount}/>
+      <KpiStrip jobs={jobs} flaky={flaky} broken={broken}/>
+      <Tabs value={tab} onChange={setTab} jobsCount={jobs.length} flakyCount={flaky.length} brokenCount={broken.length} debtCount={debtCount}/>
       {tab==='results'&&<ResultsTab jobs={jobs}/>}
       {tab==='flaky'&&<FlakyTab flaky={flaky} win={win}/>}
+      {tab==='broken'&&<BrokenTab broken={broken} win={win}/>}
       {tab==='debt'&&<DebtTab onCountChange={setDebtCnt}/>}
       {tab==='notes'&&<NotesTab/>}
       <TweaksPanel>

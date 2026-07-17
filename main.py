@@ -69,6 +69,11 @@ async def flaky():
     return await analysis.get_flaky_tests()
 
 
+@app.get("/api/broken")
+async def broken():
+    return await analysis.get_broken_tests()
+
+
 @app.get("/api/runs/{run_id}/results")
 async def run_results(run_id: str):
     return await analysis.get_run_results(run_id)
@@ -122,3 +127,9 @@ def notes_set(body: NotesIn):
 # ---------- статика фронтенда (отдаём в самом конце, чтобы не перебить /api) ----------
 _static_dir = os.path.dirname(os.path.abspath(__file__))
 app.mount("/", StaticFiles(directory=_static_dir, html=True), name="frontend")
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run("main:app", host=settings.app_host, port=settings.app_port)

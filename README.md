@@ -39,6 +39,8 @@ cp .env.example .env
 ```
 
 ```env
+# http://localhost:APP_PORT
+APP_PORT=8000
 TESTIT_BASE_URL=https://your-instance.testit.software
 TESTIT_TOKEN=ваш-приватный-токен
 TESTIT_PROJECT_ID=id-проекта-в-testit
@@ -57,7 +59,7 @@ DB_PATH=data/qa.db
 ## Запуск
 
 ```bash
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+python main.py
 ```
 
 Дашборд будет доступен на [http://localhost:8000](http://localhost:8000). При старте автоматически создаётся SQLite-база по пути из `DB_PATH` (по умолчанию `data/qa.db`).

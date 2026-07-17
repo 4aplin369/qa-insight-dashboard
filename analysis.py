@@ -58,6 +58,7 @@ def _build(runs: list[dict]) -> dict:
 
     latest_jobs = []
     flaky_jobs = []
+    broken_jobs = []
 
     for job_name, job_runs in by_job.items():
         # Самый свежий прогон джобы (он первый, потому что DESC)
@@ -107,6 +108,7 @@ def _build(runs: list[dict]) -> dict:
 
         has_p = "P" in chain_clean
         has_f = "F" in chain_clean
+        is_broken = len(chain_clean) >= settings.flaky_window and all(st == "F" for st in chain_clean)
         if has_p and has_f:
             passes = chain_clean.count("P")
             fails = chain_clean.count("F")
@@ -129,11 +131,23 @@ def _build(runs: list[dict]) -> dict:
                 "lastRunId": latest.get("id"),
                 "lastRunUrl": testit.build_run_url(latest.get("id")) if latest.get("id") else None,
             })
+        elif is_broken:
+            broken_jobs.append({
+                "job": job_name,
+                "chain": chain_clean,
+                "runs": window_meta,
+                "windowSize": len(chain_clean),
+                "fails": chain_clean.count("F"),
+                "lastRunId": latest.get("id"),
+                "lastRunUrl": testit.build_run_url(latest.get("id")) if latest.get("id") else None,
+                "lastFailedDate": latest.get("startedDate") or latest.get("createdDate"),
+            })
 
     # Сортировки: последние прогоны — по дате (новые сверху), флаки — по нестабильности
     latest_jobs.sort(key=lambda j: (j["startedDate"] or ""), reverse=True)
     flaky_jobs.sort(key=lambda j: j["flakeRate"], reverse=True)
-    return {"latest": latest_jobs, "flaky": flaky_jobs}
+    broken_jobs.sort(key=lambda j: (j["fails"], j["lastFailedDate"] or ""), reverse=True)
+    return {"latest": latest_jobs, "flaky": flaky_jobs, "broken": broken_jobs}
 
 
 # --- кеш ---
@@ -158,6 +172,10 @@ async def get_all_tests(force: bool = False) -> list[dict]:
 
 async def get_flaky_tests(force: bool = False) -> list[dict]:
     return get_dashboard(force=force)["flaky"]
+
+
+async def get_broken_tests(force: bool = False) -> list[dict]:
+    return get_dashboard(force=force)["broken"]
 
 
 async def get_run_results(run_id: str) -> list[dict]:
