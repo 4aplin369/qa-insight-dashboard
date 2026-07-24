@@ -7,7 +7,7 @@ application can work with small dashboard-oriented dictionaries.
 
 import httpx
 
-from config import settings
+from app.config import settings
 
 
 OUTCOME_MAP = {

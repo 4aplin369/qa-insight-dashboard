@@ -16,13 +16,15 @@ FastAPI-приложение QA Dashboard.
 Фронтенд (статика) отдаётся с корня /.
 """
 
-import os
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-import storage, analysis, testit
-from config import settings
+from app import analysis, storage
+from app.config import settings
+from app.integrations import testit
 
 app = FastAPI(title="QA Dashboard", version="1.0")
 
@@ -125,11 +127,11 @@ def notes_set(body: NotesIn):
 
 
 # ---------- статика фронтенда (отдаём в самом конце, чтобы не перебить /api) ----------
-_static_dir = os.path.dirname(os.path.abspath(__file__))
-app.mount("/", StaticFiles(directory=_static_dir, html=True), name="frontend")
+_frontend_dir = Path(__file__).resolve().parents[1] / "frontend"
+app.mount("/", StaticFiles(directory=_frontend_dir, html=True), name="frontend")
 
 
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("main:app", host=settings.app_host, port=settings.app_port)
+    uvicorn.run("app.main:app", host=settings.app_host, port=settings.app_port)

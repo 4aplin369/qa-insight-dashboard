@@ -1,24 +1,24 @@
-# QA Dashboard
+# QA Insight Dashboard
 
-Дашборд для мониторинга автотестов: результаты последних прогонов по джобам, флаки-тесты, тех-долг и заметки команды. Бэкенд — FastAPI, данные о тестах тянутся из TestIT, тех-долг и заметки хранятся локально в SQLite. Фронтенд — статический `index.html`, отдаётся тем же сервером.
+Дашборд для мониторинга автотестов: результаты последних прогонов по джобам, флаки-тесты, тех-долг и заметки команды. Бэкенд — FastAPI в `app/`, данные о тестах тянутся из TestIT, тех-долг и заметки хранятся локально в SQLite. Фронтенд — статический `frontend/index.html`, отдаётся тем же сервером.
 
 ## Требования
 
-- Python 3.11+ (в проекте используется venv на 3.14)
+- Python 3.11+
 - Доступ к вашему инстансу TestIT (URL, токен, ID проекта)
 
 ## Установка
 
 ```bash
-cd qa_dashboard_new
+cd qa-insight-dashboard
 python -m venv .venv
 ```
 
 Активация окружения:
 
 ```bash
-# Windows
-.venv\Scripts\activate
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
 
 # Linux / macOS
 source .venv/bin/activate
@@ -39,7 +39,7 @@ cp .env.example .env
 ```
 
 ```env
-# http://localhost:APP_PORT
+# Порт дашборда: http://localhost:8000
 APP_PORT=8000
 TESTIT_BASE_URL=https://your-instance.testit.software
 TESTIT_TOKEN=ваш-приватный-токен
@@ -59,7 +59,7 @@ DB_PATH=data/qa.db
 ## Запуск
 
 ```bash
-python main.py
+python -m app.main
 ```
 
 Дашборд будет доступен на [http://localhost:8000](http://localhost:8000). При старте автоматически создаётся SQLite-база по пути из `DB_PATH` (по умолчанию `data/qa.db`).
@@ -75,8 +75,10 @@ curl http://localhost:8000/api/health
 ## API
 
 - `GET /api/health` — статус приложения и связь с TestIT
-- `GET /api/tests` — все тесты с историей и флагами флаки
+- `GET /api/jobs` и `GET /api/tests` — последние прогоны, сгруппированные по джобам (`/api/tests` — алиас)
 - `GET /api/flaky` — только флаки-тесты
+- `GET /api/broken` — джобы, которые падают во всём анализируемом окне
+- `GET /api/runs/{run_id}/results` — тесты и результаты конкретного прогона
 - `POST /api/refresh` — сбросить кеш и перечитать данные из TestIT
 - `GET/POST /api/debt`, `PATCH/DELETE /api/debt/{id}` — тех-долг
 - `GET/PUT /api/notes` — заметки команды
@@ -88,7 +90,7 @@ cp .env.example .env   # заполнить своими значениями
 docker compose up --build
 ```
 
-Дашборд будет на [http://localhost:8000](http://localhost:8000). Данные тех-долга и заметок сохраняются в `./data` на хосте и переживают пересборку контейнера.
+При `APP_PORT=8000` дашборд будет на [http://localhost:8000](http://localhost:8000). Данные тех-долга и заметок сохраняются в `./data` на хосте и переживают пересборку контейнера.
 
 ## Деплой через Jenkins
 
@@ -102,10 +104,21 @@ docker compose up --build
 
 ## Структура проекта
 
-```
-main.py, config.py, storage.py, analysis.py, testit.py  — бэкенд (FastAPI)
-index.html                                               — фронтенд дашборда
-data/                                                     — локальная SQLite-база (тех-долг, заметки), не коммитится
-Dockerfile, docker-compose.yml, .env.example             — запуск в контейнере
-Source code/Jenkinsfile                                  — CI/CD деплой
+```text
+app/
+├── main.py                  — FastAPI и API-эндпоинты
+├── config.py                — настройки из переменных окружения и .env
+├── storage.py               — SQLite-хранилище
+├── analysis.py              — анализ прогонов и флаки
+└── integrations/
+    └── testit.py            — клиент TestIT API
+frontend/
+└── index.html               — статический интерфейс
+Source code/
+└── Jenkinsfile              — CI/CD; Script Path не меняется
+data/                           — локальная SQLite-база, не коммитится
+Dockerfile                      — сборка контейнера
+docker-compose.yml              — локальный Docker-запуск
+requirements.txt                — Python-зависимости
+.env.example                    — пример конфигурации
 ```

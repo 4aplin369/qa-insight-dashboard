@@ -7,11 +7,12 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Код приложения
-COPY main.py config.py storage.py analysis.py testit.py index.html ./
+COPY app ./app
+COPY frontend ./frontend
 
 # Папка под базу (тех-долг и заметки)
 RUN mkdir -p data
 
 EXPOSE 8000
 
-CMD ["python", "main.py"]
+CMD ["python", "-m", "app.main"]

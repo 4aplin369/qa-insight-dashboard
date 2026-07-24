@@ -6,7 +6,7 @@
 import os
 import sqlite3
 from contextlib import contextmanager
-from config import settings
+from app.config import settings
 
 
 def _ensure_dir():

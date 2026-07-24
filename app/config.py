@@ -1,5 +1,5 @@
 """
-Настройки приложения. Читаются из переменных окружения / файла .env.
+Настройки QA Dashboard. Читаются из переменных окружения / файла .env.
 """
 
 from pydantic_settings import BaseSettings, SettingsConfigDict

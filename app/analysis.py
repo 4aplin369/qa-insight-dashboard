@@ -12,8 +12,8 @@
 import re
 import time
 from collections import defaultdict
-from config import settings
-import testit
+from app.config import settings
+from app.integrations import testit
 
 
 # Имя прогона в TestIT иногда содержит «довески» в квадратных скобках:
