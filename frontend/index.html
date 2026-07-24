@@ -819,11 +819,11 @@ function App(){
   const[jobs,setJobs]=useState([]),[flaky,setFlaky]=useState([]),[broken,setBroken]=useState([]),[win,setWin]=useState(5),[healthMsg,setHealthMsg]=useState('');
   const[testItUrl,setTestItUrl]=useState('https://testit.office.bercut.ru');
   const[tab,setTab]=useState('results'),[debtCount,setDebtCnt]=useState(0),[t,setTweak]=useTweaks({accent:'blue',density:'regular'});
-  const load=useCallback(async()=>{
+  const load=useCallback(async(force=false)=>{
     if(!ready){setLoadMsg('подключение к TestIT…');}
     setOfflineMsg(null);
     try{
-      const h=await api('/api/health').catch(()=>({window:5,testit:false}));
+      const h=await api('/api/health');
       setWin(h.window||5);
       if(h.testit_url)setTestItUrl(h.testit_url);
       if(!h.testit){
@@ -832,16 +832,17 @@ function App(){
         setReady(true);return;
       }
       setHealthMsg('связь с TestIT: ок');
+      if(force)await api('/api/refresh',{method:'POST'});
       setLoadMsg('загрузка прогонов…');
       const[j,f,b]=await Promise.all([
-        api('/api/jobs').catch(()=>[]),
-        api('/api/flaky').catch(()=>[]),
-        api('/api/broken').catch(()=>[]),
+        api('/api/jobs'),
+        api('/api/flaky'),
+        api('/api/broken'),
       ]);
       setJobs(j);setFlaky(f);setBroken(b);setReady(true);
     }catch(e){
       setOfflineMsg(e.message);
-      setHealthMsg('нет связи с сервером');
+      setHealthMsg('ошибка загрузки');
       setReady(true);
     }
   },[ready]);
@@ -850,8 +851,8 @@ function App(){
   if(!ready) return <LoadingScreen msg={loadMsg}/>;
   return(
     <div className="shell">
-      <Header flaky={flaky} win={win} healthMsg={healthMsg} onRefresh={load} testItUrl={testItUrl} accent={t.accent} onAccentChange={v=>setTweak('accent',v)}/>
-      {offlineMsg&&<OfflineBanner msg={offlineMsg} onRetry={load}/>}
+      <Header flaky={flaky} win={win} healthMsg={healthMsg} onRefresh={()=>load(true)} testItUrl={testItUrl} accent={t.accent} onAccentChange={v=>setTweak('accent',v)}/>
+      {offlineMsg&&<OfflineBanner msg={offlineMsg} onRetry={()=>load(true)}/>}
       <KpiStrip jobs={jobs} flaky={flaky} broken={broken}/>
       <Tabs value={tab} onChange={setTab} jobsCount={jobs.length} flakyCount={flaky.length} brokenCount={broken.length} debtCount={debtCount}/>
       {tab==='results'&&<ResultsTab jobs={jobs}/>}

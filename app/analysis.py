@@ -38,8 +38,15 @@ def _extract_tags(run_name: str) -> str:
 
 
 def _trend(job_runs: list[dict], limit: int = 10) -> list[bool]:
-    statuses = [testit.run_status(r) for r in reversed(job_runs[:limit])]
-    return [s == "P" for s in statuses if s != "I"]
+    statuses = []
+    for run in job_runs:
+        status = testit.run_status(run)
+        if status == "I":
+            continue
+        statuses.append(status == "P")
+        if len(statuses) == limit:
+            break
+    return list(reversed(statuses))
 
 
 def _build(runs: list[dict]) -> dict:
@@ -89,13 +96,20 @@ def _build(runs: list[dict]) -> dict:
             "completedDate": latest.get("completedDate"),
         })
 
-        # Цепочка последних N прогонов джобы для флаки.
-        # Берём окно последних N (от старых к новым — переворачиваем).
-        window_runs = list(reversed(job_runs[:settings.flaky_window]))
-        # Для каждого прогона в окне: статус + id + ссылка
+        # Берём последние N завершённых прогонов. InProgress не должен
+        # вытеснять из окна более старый завершённый прогон.
+        completed_window = []
+        for run in job_runs:
+            status = testit.run_status(run)
+            if status == "I":
+                continue
+            completed_window.append((run, status))
+            if len(completed_window) == settings.flaky_window:
+                break
+
+        # В UI цепочка идёт от старого прогона к новому.
         window_meta = []
-        for r in window_runs:
-            st = testit.run_status(r)
+        for r, st in reversed(completed_window):
             rid = r.get("id")
             window_meta.append({
                 "status": st,
@@ -103,8 +117,7 @@ def _build(runs: list[dict]) -> dict:
                 "runUrl": testit.build_run_url(rid) if rid else None,
                 "date": r.get("startedDate") or r.get("createdDate"),
             })
-        # Цепочка для расчёта: исключаем InProgress
-        chain_clean = [w["status"] for w in window_meta if w["status"] != "I"]
+        chain_clean = [w["status"] for w in window_meta]
 
         has_p = "P" in chain_clean
         has_f = "F" in chain_clean

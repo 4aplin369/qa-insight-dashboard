@@ -5,6 +5,8 @@ All TestIT-specific request/response shaping lives here so the rest of the
 application can work with small dashboard-oriented dictionaries.
 """
 
+from __future__ import annotations
+
 import httpx
 
 from app.config import settings
@@ -75,28 +77,50 @@ def search_test_runs(project_id: str, take: int = 200) -> list[dict]:
         "projectIds": [project_id],
         "isDeleted": False,
     }
+    runs: list[dict] = []
+    page_size = min(500, take)
     with _client() as c:
-        r = c.post(
-            "/api/v2/testRuns/search",
-            params={"Take": take, "OrderBy": "createdDate DESC"},
-            json=body,
-        )
-        r.raise_for_status()
-        return r.json()
+        while len(runs) < take:
+            current_take = min(page_size, take - len(runs))
+            r = c.post(
+                "/api/v2/testRuns/search",
+                params={
+                    "Skip": len(runs),
+                    "Take": current_take,
+                    "OrderBy": "createdDate DESC",
+                },
+                json=body,
+            )
+            r.raise_for_status()
+            page = r.json()
+            runs.extend(page)
+            if len(page) < current_take:
+                break
+    return runs
 
 
-def search_run_results(run_id: str, take: int = 500) -> list[dict]:
+def search_run_results(run_id: str, page_size: int = 500) -> list[dict]:
     body = {
         "testRunIds": [run_id],
     }
+    results: list[dict] = []
     with _client() as c:
-        r = c.post(
-            "/api/v2/testResults/search",
-            params={"Take": take, "OrderBy": "createdDate ASC"},
-            json=body,
-        )
-        r.raise_for_status()
-        return r.json()
+        while True:
+            r = c.post(
+                "/api/v2/testResults/search",
+                params={
+                    "Skip": len(results),
+                    "Take": page_size,
+                    "OrderBy": "createdDate ASC",
+                },
+                json=body,
+            )
+            r.raise_for_status()
+            page = r.json()
+            results.extend(page)
+            if len(page) < page_size:
+                break
+    return results
 
 
 def get_test_history(autotest_id: str, take: int) -> list[dict]:
@@ -134,23 +158,30 @@ def _compact_status(value) -> str:
 
 
 def run_status(run: dict) -> str:
-    status = _compact_status(run.get("status"))
-    if status != "S":
-        return status
-
     state = _compact_status(run.get("state") or run.get("stateName"))
     if state == "I":
+        return "I"
+
+    status = _compact_status(run.get("status"))
+    if status == "I":
         return "I"
 
     stats = (run.get("statistics") or {}).get("statuses") or {}
     failed = (stats.get("failed") or 0) + (stats.get("blocked") or 0)
     passed = stats.get("passed") or 0
-    in_progress = stats.get("inProgress") or 0
+    in_progress = (stats.get("inProgress") or 0) + (stats.get("incomplete") or 0)
+
+    # Фактическая статистика тестов надёжнее общего status прогона:
+    # даже один failed/blocked делает завершённый прогон красным.
     if failed:
+        return "F"
+    if status == "F":
         return "F"
     if in_progress:
         return "I"
     if passed:
+        return "P"
+    if status == "P":
         return "P"
     return status
 
