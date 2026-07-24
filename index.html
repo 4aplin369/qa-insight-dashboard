@@ -43,14 +43,14 @@ body[data-accent='green']{
   --blue-dark:oklch(0.6 0.16 158); --glow:oklch(0.78 0.16 150/0.12);
   --green:oklch(0.82 0.16 145); --green-soft:oklch(0.82 0.16 145/0.18); --green-line:oklch(0.82 0.16 145/0.4);
 }
-/* ═══ PINK / LEGALLY BLONDE THEME ═══ */
-body[data-accent='amber']{
-  --bg-0:oklch(0.135 0.032 350); --bg-1:oklch(0.165 0.038 350);
-  --panel:oklch(0.172 0.038 350); --panel-2:oklch(0.208 0.044 350);
-  --fg:oklch(0.97 0.025 355); --fg-1:oklch(0.85 0.03 352);
-  --fg-2:oklch(0.67 0.03 350); --fg-3:oklch(0.51 0.028 348); --fg-4:oklch(0.39 0.022 347);
-  --blue:oklch(0.74 0.32 350); --blue-soft:oklch(0.74 0.32 350/0.18); --blue-line:oklch(0.74 0.32 350/0.45);
-  --blue-dark:oklch(0.56 0.28 355); --glow:oklch(0.74 0.32 350/0.14);
+/* ═══ SOFT ROSE THEME ═══ */
+body[data-accent='rose']{
+  --bg-0:oklch(0.15 0.012 350); --bg-1:oklch(0.18 0.016 350);
+  --panel:oklch(0.188 0.017 350); --panel-2:oklch(0.224 0.021 350);
+  --fg:oklch(0.97 0.008 355); --fg-1:oklch(0.86 0.012 352);
+  --fg-2:oklch(0.68 0.018 350); --fg-3:oklch(0.52 0.016 348); --fg-4:oklch(0.4 0.014 347);
+  --blue:oklch(0.78 0.13 350); --blue-soft:oklch(0.78 0.13 350/0.14); --blue-line:oklch(0.78 0.13 350/0.32);
+  --blue-dark:oklch(0.62 0.14 355); --glow:oklch(0.78 0.13 350/0.07);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg-0);color:var(--fg);font-family:var(--sans);font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
@@ -288,7 +288,7 @@ button{font-family:inherit;cursor:pointer} input,select,textarea{font-family:inh
 .theme-btn[data-t='blue'] .pip{background:oklch(0.74 0.15 245)}
 .theme-btn[data-t='violet'] .pip{background:oklch(0.72 0.22 295)}
 .theme-btn[data-t='green'] .pip{background:oklch(0.78 0.16 150)}
-.theme-btn[data-t='amber'] .pip{background:oklch(0.74 0.32 350)}
+.theme-btn[data-t='rose'] .pip{background:oklch(0.78 0.13 350)}
 .theme-btn.active .pip{box-shadow:0 0 8px currentColor;background:var(--blue)}
 body[data-density='compact'] .row{height:44px}
 body[data-density='compact'] .debt-row{height:42px}
@@ -437,7 +437,7 @@ function ThemeSwitcher({accent,onChange}){
     {id:'blue',   label:'BLU'},
     {id:'violet', label:'VIO'},
     {id:'green',  label:'GRN'},
-    {id:'amber',  label:'PNK'},
+    {id:'rose',   label:'ROS'},
   ];
   return(
     <div className="theme-swatcher">
@@ -861,7 +861,7 @@ function App(){
       {tab==='notes'&&<NotesTab/>}
       <TweaksPanel>
         <TweakSection label="Акцент"/>
-        <TweakSelect label="Цвет" value={t.accent} options={['blue','violet','green','amber']} onChange={v=>setTweak('accent',v)}/>
+        <TweakSelect label="Цвет" value={t.accent} options={['blue','violet','green','rose']} onChange={v=>setTweak('accent',v)}/>
         <TweakSection label="Плотность"/>
         <TweakRadio label="Размер строк" value={t.density} options={['compact','regular']} onChange={v=>setTweak('density',v)}/>
       </TweaksPanel>

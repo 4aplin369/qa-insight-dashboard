@@ -92,11 +92,11 @@ docker compose up --build
 
 ## Деплой через Jenkins
 
-В репозитории есть `Jenkinsfile`, который собирает Docker-образ (`docker build .`) и поднимает контейнер на порту 8000. Перед первым запуском нужно:
+В репозитории есть `Source code/Jenkinsfile`, который собирает Docker-образ (`docker build .`) и поднимает контейнер на порту 8000. В Pipeline из SCM укажите Script Path `Source code/Jenkinsfile`. Перед первым запуском нужно:
 
 1. Добавить в Jenkins → Manage Credentials секреты `testit-token`, `testit-base-url`, `testit-project-id`.
 2. Убедиться, что на агенте установлен Docker и пользователь `jenkins` имеет к нему доступ (группа `docker`).
-3. Проверить, что порт 8000 свободен на агенте (иначе поменять `HOST_PORT` в `Jenkinsfile`).
+3. Проверить, что порт 8000 свободен на агенте (иначе поменять `HOST_PORT` в `Source code/Jenkinsfile`).
 
 Данные тех-долга и заметок монтируются с хоста (`/var/lib/qa-dashboard/data`), чтобы переживать пересоздание контейнера.
 
@@ -105,10 +105,7 @@ docker compose up --build
 ```
 main.py, config.py, storage.py, analysis.py, testit.py  — бэкенд (FastAPI)
 index.html                                               — фронтенд дашборда
-api/api.json                                             — Swagger-спека TestIT (справочно)
 data/                                                     — локальная SQLite-база (тех-долг, заметки), не коммитится
 Dockerfile, docker-compose.yml, .env.example             — запуск в контейнере
-Jenkinsfile                                              — CI/CD деплой
+Source code/Jenkinsfile                                  — CI/CD деплой
 ```
-
-Локально в проекте также есть папки `design/` (черновик JSX-прототипа интерфейса) и `scripts/` (вспомогательные CLI-утилиты для ручных запросов к TestIT) — они не используются приложением и добавлены в `.gitignore`, поэтому в репозиторий на GitHub не попадают.

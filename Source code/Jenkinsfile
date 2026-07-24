@@ -1,4 +1,4 @@
-// Jenkinsfile для QA Dashboard.
+// Jenkinsfile для QA Dashboard (Script Path: Source code/Jenkinsfile).
 //
 // Что делает:
 //   1. Тянет код из git (по триггеру Jenkins).

@@ -8,7 +8,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Код приложения
 COPY main.py config.py storage.py analysis.py testit.py index.html ./
-COPY api ./api
 
 # Папка под базу (тех-долг и заметки)
 RUN mkdir -p data
