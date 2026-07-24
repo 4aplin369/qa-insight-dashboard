@@ -25,10 +25,10 @@ from app import analysis
 from app.integrations import testit
 
 
-def make_run(index, *, status_type="Succeeded", passed=10, failed=0, blocked=0, state="Completed"):
+def make_run(index, *, status_type="Succeeded", passed=10, failed=0, blocked=0, state="Completed", version="build:1"):
     return {
         "id": f"run-{index}",
-        "name": "Example_224_201 [build:1]",
+        "name": f"Example_224_201 [{version}]",
         "state": state,
         "status": {"type": status_type, "code": status_type, "name": status_type},
         "statistics": {
@@ -103,6 +103,24 @@ class FlakyCalculationTests(unittest.TestCase):
 
         self.assertEqual(dashboard["flaky"], [])
         self.assertEqual(len(dashboard["broken"]), 1)
+
+    def test_flaky_runs_include_version_and_failed_test_count(self):
+        runs = [
+            make_run(1, version="NS:Notification System 2.29.1.41"),
+            make_run(2, passed=7, failed=2, blocked=1, version="NS:Notification System 2.29.1.40"),
+            make_run(3, version="NS:Notification System 2.29.1.39"),
+            make_run(4, version="NS:Notification System 2.29.1.38"),
+            make_run(5, version="NS:Notification System 2.29.1.37"),
+        ]
+
+        dashboard = analysis._build(runs)
+        history = dashboard["flaky"][0]["runs"]
+
+        self.assertEqual(len(history), 5)
+        self.assertEqual(history[-1]["version"], "NS:Notification System 2.29.1.41")
+        self.assertEqual(history[-2]["failed"], 2)
+        self.assertEqual(history[-2]["blocked"], 1)
+        self.assertEqual(history[-2]["failedTotal"], 3)
 
 
 class _FakeResponse:

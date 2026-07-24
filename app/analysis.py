@@ -111,11 +111,24 @@ def _build(runs: list[dict]) -> dict:
         window_meta = []
         for r, st in reversed(completed_window):
             rid = r.get("id")
+            run_stats = (r.get("statistics") or {}).get("statuses") or {}
+            run_passed = run_stats.get("passed") or 0
+            run_failed = run_stats.get("failed") or 0
+            run_blocked = run_stats.get("blocked") or 0
+            run_skipped = run_stats.get("skipped") or 0
             window_meta.append({
                 "status": st,
                 "runId": rid,
                 "runUrl": testit.build_run_url(rid) if rid else None,
+                "runName": r.get("name"),
+                "version": _extract_tags(r.get("name")),
                 "date": r.get("startedDate") or r.get("createdDate"),
+                "passed": run_passed,
+                "failed": run_failed,
+                "blocked": run_blocked,
+                "failedTotal": run_failed + run_blocked,
+                "skipped": run_skipped,
+                "total": run_passed + run_failed + run_blocked + run_skipped,
             })
         chain_clean = [w["status"] for w in window_meta]
 
