@@ -1,8 +1,13 @@
 """
-Настройки QA Dashboard. Читаются из переменных окружения / файла .env.
+Настройки QA Dashboard.
+
+Переменные окружения и .env имеют приоритет. Если их нет (например, при
+запуске из Jenkins), используются значения из app/deployment_config.py.
 """
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app import deployment_config
 
 
 class Settings(BaseSettings):
@@ -13,9 +18,9 @@ class Settings(BaseSettings):
     app_port: int = 8000
 
     # --- TestIT ---
-    testit_base_url: str = "https://CHANGE-ME.testit.software"
-    testit_token: str = "CHANGE-ME"
-    testit_project_id: str = "CHANGE-ME"
+    testit_base_url: str = deployment_config.TESTIT_BASE_URL
+    testit_token: str = deployment_config.TESTIT_TOKEN
+    testit_project_id: str = deployment_config.TESTIT_PROJECT_ID
     testit_timeout: float = 90.0
     testit_verify_ssl: bool = True
 

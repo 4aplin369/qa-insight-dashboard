@@ -4,15 +4,16 @@
 //   1. Тянет код из git (по триггеру Jenkins).
 //   2. Собирает Docker-образ qa-dashboard:<номер сборки>.
 //   3. Останавливает старый контейнер (если был).
-//   4. Запускает новый с пробросом порта и переменными окружения из Credentials.
-//   5. Делает smoke-check, что /api/health отвечает 200.
+//   4. Запускает новый с пробросом порта; TestIT-настройки берутся из
+//      app/deployment_config.py внутри собранного образа.
+//   5. Делает smoke-check HTTP и соединения с TestIT.
 //
 // Где будет жить дашборд: на том агенте, где выполнится job.
 // Адрес для команды: http://<имя-агента>:8000
 //
 // ВНИМАНИЕ — настройки перед первым запуском:
-//   - В Jenkins → Manage Credentials заведите Secret Text с ID:
-//       testit-token, testit-base-url, testit-project-id
+//   - В закрытом GitLab заполните три значения в app/deployment_config.py.
+//   - Jenkins Credentials и файл .env для деплоя не требуются.
 //   - На агенте должен быть установлен Docker и пользователь jenkins
 //     должен иметь к нему доступ (group docker).
 //   - Если порт 8000 занят — поменяйте HOST_PORT ниже.
@@ -63,37 +64,26 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                // забираем секреты из Jenkins Credentials в переменные окружения,
-                // отдаём их в контейнер через -e и больше нигде не светим
-                withCredentials([
-                    string(credentialsId: 'testit-token',      variable: 'TESTIT_TOKEN'),
-                    string(credentialsId: 'testit-base-url',   variable: 'TESTIT_BASE_URL'),
-                    string(credentialsId: 'testit-project-id', variable: 'TESTIT_PROJECT_ID'),
-                ]) {
-                    sh '''
-                        set -e
+                sh '''
+                    set -e
 
-                        # папка для базы данных на хосте
-                        sudo mkdir -p ${DATA_VOLUME} || mkdir -p ${DATA_VOLUME}
+                    # папка для базы данных на хосте
+                    sudo mkdir -p ${DATA_VOLUME} || mkdir -p ${DATA_VOLUME}
 
-                        # снять старый контейнер, если был
-                        docker rm -f ${CONTAINER_NAME} 2>/dev/null || true
+                    # снять старый контейнер, если был
+                    docker rm -f ${CONTAINER_NAME} 2>/dev/null || true
 
-                        # поднять новый
-                        docker run -d \
-                            --name ${CONTAINER_NAME} \
-                            --restart unless-stopped \
-                            -p ${HOST_PORT}:8000 \
-                            -e TESTIT_BASE_URL="${TESTIT_BASE_URL}" \
-                            -e TESTIT_TOKEN="${TESTIT_TOKEN}" \
-                            -e TESTIT_PROJECT_ID="${TESTIT_PROJECT_ID}" \
-                            -e FLAKY_WINDOW=5 \
-                            -e RUNS_TAKE=2000 \
-                            -e CACHE_TTL=120 \
-                            -v ${DATA_VOLUME}:/app/data \
-                            ${IMAGE_NAME}:${BUILD_NUMBER}
-                    '''
-                }
+                    # поднять новый; TestIT-настройки уже находятся в коде образа
+                    docker run -d \
+                        --name ${CONTAINER_NAME} \
+                        --restart unless-stopped \
+                        -p ${HOST_PORT}:8000 \
+                        -e FLAKY_WINDOW=5 \
+                        -e RUNS_TAKE=2000 \
+                        -e CACHE_TTL=120 \
+                        -v ${DATA_VOLUME}:/app/data \
+                        ${IMAGE_NAME}:${BUILD_NUMBER}
+                '''
             }
         }
 
@@ -102,7 +92,8 @@ pipeline {
                 sh '''
                     # ждём, пока FastAPI поднимется (до 30 секунд)
                     for i in $(seq 1 30); do
-                        if curl -fsS http://localhost:${HOST_PORT}/api/health > /tmp/health.json; then
+                        if curl -fsS http://localhost:${HOST_PORT}/api/health > /tmp/health.json \
+                            && grep -q '"testit":true' /tmp/health.json; then
                             echo "Health OK:"
                             cat /tmp/health.json
                             exit 0
