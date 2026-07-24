@@ -1,0 +1,11 @@
+services:
+  dashboard:
+    build: .
+    ports:
+      - "${APP_PORT:-8000}:${APP_PORT:-8000}"
+    env_file:
+      - .env
+    volumes:
+      # база с тех-долгом и заметками переживает пересборку контейнера
+      - ./data:/app/data
+    restart: unless-stopped
