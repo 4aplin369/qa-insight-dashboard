@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     testit_base_url: str = deployment_config.TESTIT_BASE_URL
     testit_token: str = deployment_config.TESTIT_TOKEN
     testit_project_id: str = deployment_config.TESTIT_PROJECT_ID
+    testit_project_ui_id: str = deployment_config.TESTIT_PROJECT_UI_ID
     testit_timeout: float = 90.0
     testit_verify_ssl: bool = True
 

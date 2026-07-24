@@ -202,7 +202,7 @@ def result_outcome(result: dict) -> str:
 def build_run_url(run_id: str | None) -> str | None:
     if not run_id:
         return None
-    return f"{settings.testit_base_url.rstrip('/')}/projects/{settings.testit_project_id}/test-runs/{run_id}"
+    return f"{settings.testit_base_url.rstrip('/')}/projects/{settings.testit_project_ui_id}/test-runs/{run_id}"
 
 
 def check_connection() -> bool:

@@ -44,6 +44,7 @@ APP_PORT=8000
 TESTIT_BASE_URL=https://your-instance.testit.software
 TESTIT_TOKEN=ваш-приватный-токен
 TESTIT_PROJECT_ID=id-проекта-в-testit
+TESTIT_PROJECT_UI_ID=короткий-числовой-id-проекта
 
 # необязательно, значения по умолчанию:
 TESTIT_TIMEOUT=90
@@ -54,7 +55,7 @@ CACHE_TTL=120
 DB_PATH=data/qa.db
 ```
 
-Токен создаётся в TestIT в настройках профиля (Personal API token). `TESTIT_PROJECT_ID` берётся из URL проекта в TestIT.
+Токен создаётся в TestIT в настройках профиля (Personal API token). `TESTIT_PROJECT_ID` — внутренний ID для запросов API. `TESTIT_PROJECT_UI_ID` — короткий числовой ID из URL интерфейса; он используется при открытии прогона в браузере.
 
 ## Запуск
 
@@ -107,15 +108,16 @@ docker compose up --build
 
 В репозитории есть `Source code/Jenkinsfile`, который собирает Docker-образ (`docker build .`) и поднимает контейнер на порту 8000. В Pipeline из SCM укажите Script Path `Source code/Jenkinsfile`. Перед первым запуском нужно:
 
-1. В закрытом GitLab открыть `app/deployment_config.py` и заменить три заглушки:
+1. В закрытом GitLab открыть `app/deployment_config.py` и заменить четыре заглушки:
 
 ```python
 TESTIT_BASE_URL = "PASTE_TESTIT_BASE_URL_HERE"
 TESTIT_TOKEN = "PASTE_TESTIT_PRIVATE_TOKEN_HERE"
 TESTIT_PROJECT_ID = "PASTE_TESTIT_PROJECT_ID_HERE"
+TESTIT_PROJECT_UI_ID = "PASTE_TESTIT_PROJECT_UI_ID_HERE"
 ```
 
-Вставьте справа реальные URL TestIT, PrivateToken и ID проекта, сохранив кавычки. В публичный репозиторий настоящие значения не коммитить.
+Вставьте справа реальные URL TestIT, PrivateToken, API-ID проекта и короткий числовой UI-ID проекта, сохранив кавычки. В публичный репозиторий настоящие значения не коммитить.
 
 2. Убедиться, что на агенте установлен Docker и пользователь `jenkins` имеет к нему доступ (группа `docker`).
 3. Проверить, что порт 8000 свободен на агенте (иначе поменять `HOST_PORT` в `Source code/Jenkinsfile`).
@@ -130,7 +132,7 @@ Jenkins Credentials и `.env` для этого сценария не нужны
 app/
 ├── main.py                  — FastAPI и API-эндпоинты
 ├── config.py                — настройки из переменных окружения и .env
-├── deployment_config.py     — три значения TestIT для Jenkins-деплоя
+├── deployment_config.py     — значения TestIT для Jenkins-деплоя
 ├── storage.py               — SQLite-хранилище
 ├── analysis.py              — анализ прогонов и флаки
 └── integrations/

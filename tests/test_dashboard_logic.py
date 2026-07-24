@@ -15,6 +15,7 @@ config_stub.settings = SimpleNamespace(
     flaky_window=5,
     testit_base_url="https://testit.example",
     testit_project_id="project-id",
+    testit_project_ui_id="123456",
     testit_token="token",
     testit_timeout=10,
     testit_verify_ssl=True,
@@ -46,6 +47,12 @@ def make_run(index, *, status_type="Succeeded", passed=10, failed=0, blocked=0, 
 
 
 class FlakyCalculationTests(unittest.TestCase):
+    def test_run_url_uses_numeric_ui_project_id(self):
+        self.assertEqual(
+            testit.build_run_url("run-id"),
+            "https://testit.example/projects/123456/test-runs/run-id",
+        )
+
     def test_failed_statistics_override_succeeded_run_status(self):
         run = make_run(1, status_type="Succeeded", passed=9, failed=1)
         self.assertEqual(testit.run_status(run), "F")
