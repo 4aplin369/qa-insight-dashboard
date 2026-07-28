@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>QA Insight Dashboard</title>
+<link id="app-favicon" rel="icon" href="favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
@@ -419,7 +420,24 @@ function Kpi({label,accent,value,delta,deltaDir}){
 }
 
 /* Tweaks */
-function useTweaks(d){const[v,s]=useState(d);const set=useCallback((k,val)=>s(p=>({...p,[k]:val})),[]);return[v,set];}
+const TWEAKS_KEY='qa-dashboard-tweaks';
+const FAVICON_COLORS={
+  blue:['#78B8FF','#5355D9'],
+  violet:['#C294FF','#7447D6'],
+  green:['#77E7A5','#258B62'],
+  rose:['#F3ADC5','#C96F98'],
+};
+function setFavicon(accent){
+  const[start,end]=FAVICON_COLORS[accent]||FAVICON_COLORS.blue;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="${start}"/><stop offset="1" stop-color="${end}"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><path d="M10 33h10l7-19 10 37 7-18h10" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  document.getElementById('app-favicon')?.setAttribute('href','data:image/svg+xml,'+encodeURIComponent(svg));
+}
+function useTweaks(defaults){
+  const[v,s]=useState(()=>{try{return{...defaults,...JSON.parse(localStorage.getItem(TWEAKS_KEY)||'{}')}}catch{return defaults}});
+  useEffect(()=>{try{localStorage.setItem(TWEAKS_KEY,JSON.stringify(v))}catch{}},[v]);
+  const set=useCallback((k,val)=>s(p=>({...p,[k]:val})),[]);
+  return[v,set];
+}
 function TweaksPanel({children}){
   const[open,setOpen]=useState(false);
   useEffect(()=>{
@@ -892,7 +910,7 @@ function App(){
     }
   },[]);
   useEffect(()=>{load();},[load]);
-  useEffect(()=>{document.body.dataset.accent=t.accent;document.body.dataset.density=t.density;},[t.accent,t.density]);
+  useEffect(()=>{document.body.dataset.accent=t.accent;document.body.dataset.density=t.density;setFavicon(t.accent);},[t.accent,t.density]);
   if(!ready) return <LoadingScreen msg={loadMsg}/>;
   return(
     <div className="shell">
