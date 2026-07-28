@@ -47,6 +47,12 @@ def make_run(index, *, status_type="Succeeded", passed=10, failed=0, blocked=0, 
 
 
 class FlakyCalculationTests(unittest.TestCase):
+    def test_project_runs_url_uses_numeric_ui_project_id(self):
+        self.assertEqual(
+            testit.build_project_runs_url(),
+            "https://testit.example/projects/123456/test-runs",
+        )
+
     def test_run_url_uses_numeric_ui_project_id(self):
         self.assertEqual(
             testit.build_run_url("run-id"),

@@ -53,7 +53,13 @@ class NotesIn(BaseModel):
 # ---------- тесты ----------
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "testit": testit.check_connection(), "window": settings.flaky_window, "testit_url": settings.testit_base_url}
+    return {
+        "status": "ok",
+        "testit": testit.check_connection(),
+        "window": settings.flaky_window,
+        "testit_url": settings.testit_base_url,
+        "testit_runs_url": testit.build_project_runs_url(),
+    }
 
 
 @app.get("/api/tests")
@@ -82,8 +88,10 @@ async def run_results(run_id: str):
 
 
 @app.post("/api/refresh")
-async def refresh():
-    data = await analysis.get_all_tests(force=True)
+def refresh():
+    # Синхронные HTTP-запросы к TestIT FastAPI выполнит в thread pool,
+    # поэтому длительное обновление не блокирует event loop приложения.
+    data = analysis.get_dashboard(force=True)["latest"]
     return {"refreshed": len(data)}
 
 

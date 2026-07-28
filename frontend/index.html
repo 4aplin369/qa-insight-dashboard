@@ -72,6 +72,7 @@ button{font-family:inherit;cursor:pointer} input,select,textarea{font-family:inh
 .btn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;font-size:12.5px;border-radius:7px;border:1px solid var(--line-2);background:oklch(1 0 0/0.025);color:var(--fg-1);transition:all 120ms;white-space:nowrap}
 .btn:hover{color:var(--fg);border-color:var(--line-3);background:oklch(1 0 0/0.05)}
 .btn svg{width:14px;height:14px}
+.btn:disabled{cursor:wait;opacity:.65;pointer-events:none}.btn.refreshing svg{animation:spin .8s linear infinite}
 .btn.primary{background:linear-gradient(180deg,var(--blue),var(--blue-dark));border-color:var(--blue-line);color:oklch(0.99 0 0);font-weight:500;box-shadow:0 0 0 1px oklch(1 0 0/0.08) inset,0 4px 14px var(--blue-soft);transition:filter 120ms,background 0.35s,box-shadow 0.35s}
 .btn.primary:hover{filter:brightness(1.07)}
 .kbd{font-family:var(--mono);font-size:10px;color:var(--fg-2);border:1px solid var(--line-2);background:oklch(1 0 0/0.04);padding:1px 6px;border-radius:4px;display:inline-flex;align-items:center;height:18px}
@@ -474,7 +475,7 @@ function ThemeSwitcher({accent,onChange}){
 }
 
 /* Header */
-function Header({flaky,win,healthMsg,onRefresh,testItUrl,accent,onAccentChange}){
+function Header({flaky,win,healthMsg,onRefresh,refreshing,testItUrl,accent,onAccentChange}){
   return(
     <header className="hdr">
       <div className="hdr-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
@@ -484,7 +485,7 @@ function Header({flaky,win,healthMsg,onRefresh,testItUrl,accent,onAccentChange})
       </div>
       <div className="right">
         <ThemeSwitcher accent={accent} onChange={onAccentChange}/>
-        <button className="btn" onClick={onRefresh}><Icon.Refresh/> Обновить</button>
+        <button className={'btn'+(refreshing?' refreshing':'')} onClick={onRefresh} disabled={refreshing}><Icon.Refresh/> {refreshing?'Обновляем…':'Обновить'}</button>
         <a className="btn primary" href={testItUrl} target="_blank" rel="noopener noreferrer"><Icon.ExtLink/> Открыть в TestIT</a>
       </div>
     </header>
@@ -857,22 +858,24 @@ function OfflineBanner({msg,onRetry}){
 function App(){
   const[ready,setReady]=useState(false),[offlineMsg,setOfflineMsg]=useState(null),[loadMsg,setLoadMsg]=useState('подключение к TestIT…');
   const[jobs,setJobs]=useState([]),[flaky,setFlaky]=useState([]),[broken,setBroken]=useState([]),[win,setWin]=useState(5),[healthMsg,setHealthMsg]=useState('');
+  const[refreshing,setRefreshing]=useState(false);
   const[testItUrl,setTestItUrl]=useState('https://testit.office.bercut.ru');
   const[tab,setTab]=useState('results'),[debtCount,setDebtCnt]=useState(0),[t,setTweak]=useTweaks({accent:'blue',density:'regular'});
   const load=useCallback(async(force=false)=>{
-    if(!ready){setLoadMsg('подключение к TestIT…');}
+    if(force){setRefreshing(true);setHealthMsg('обновление данных…');}
+    else{setLoadMsg('подключение к TestIT…');}
     setOfflineMsg(null);
     try{
+      if(force)await api('/api/refresh',{method:'POST'});
       const h=await api('/api/health');
       setWin(h.window||5);
-      if(h.testit_url)setTestItUrl(h.testit_url);
+      if(h.testit_runs_url)setTestItUrl(h.testit_runs_url);
       if(!h.testit){
         setHealthMsg('TestIT недоступен');
         setOfflineMsg('нет связи с TestIT, данные не загружены');
         setReady(true);return;
       }
-      setHealthMsg('связь с TestIT: ок');
-      if(force)await api('/api/refresh',{method:'POST'});
+      setHealthMsg(force?'обновлено · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'связь с TestIT: ок');
       setLoadMsg('загрузка прогонов…');
       const[j,f,b]=await Promise.all([
         api('/api/jobs'),
@@ -884,14 +887,16 @@ function App(){
       setOfflineMsg(e.message);
       setHealthMsg('ошибка загрузки');
       setReady(true);
+    }finally{
+      setRefreshing(false);
     }
-  },[ready]);
-  useEffect(()=>{load();},[]);
+  },[]);
+  useEffect(()=>{load();},[load]);
   useEffect(()=>{document.body.dataset.accent=t.accent;document.body.dataset.density=t.density;},[t.accent,t.density]);
   if(!ready) return <LoadingScreen msg={loadMsg}/>;
   return(
     <div className="shell">
-      <Header flaky={flaky} win={win} healthMsg={healthMsg} onRefresh={()=>load(true)} testItUrl={testItUrl} accent={t.accent} onAccentChange={v=>setTweak('accent',v)}/>
+      <Header flaky={flaky} win={win} healthMsg={healthMsg} onRefresh={()=>load(true)} refreshing={refreshing} testItUrl={testItUrl} accent={t.accent} onAccentChange={v=>setTweak('accent',v)}/>
       {offlineMsg&&<OfflineBanner msg={offlineMsg} onRetry={()=>load(true)}/>}
       <KpiStrip jobs={jobs} flaky={flaky} broken={broken}/>
       <Tabs value={tab} onChange={setTab} jobsCount={jobs.length} flakyCount={flaky.length} brokenCount={broken.length} debtCount={debtCount}/>

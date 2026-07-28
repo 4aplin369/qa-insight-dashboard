@@ -199,10 +199,15 @@ def result_outcome(result: dict) -> str:
     }.get(compact, "Skipped")
 
 
+def build_project_runs_url() -> str:
+    """Страница прогонов проекта в UI TestIT (использует короткий UI ID)."""
+    return f"{settings.testit_base_url.rstrip('/')}/projects/{settings.testit_project_ui_id}/test-runs"
+
+
 def build_run_url(run_id: str | None) -> str | None:
     if not run_id:
         return None
-    return f"{settings.testit_base_url.rstrip('/')}/projects/{settings.testit_project_ui_id}/test-runs/{run_id}"
+    return f"{build_project_runs_url()}/{run_id}"
 
 
 def check_connection() -> bool:
