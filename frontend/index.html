@@ -202,8 +202,8 @@ button{font-family:inherit;cursor:pointer} input,select,textarea{font-family:inh
 /* Debt */
 .layout-2{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
 .debt-list{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.debt-head{height:36px;padding:0 18px;display:grid;grid-template-columns:28px 28px minmax(0,1fr) 110px 130px 100px 34px;gap:14px;align-items:center;background:oklch(1 0 0/0.018);font-family:var(--mono);font-size:10px;color:var(--fg-3);letter-spacing:0.18em;text-transform:uppercase;border-bottom:1px solid var(--line)}
-.debt-row{padding:0 18px;display:grid;grid-template-columns:28px 28px minmax(0,1fr) 110px 130px 100px 34px;gap:14px;align-items:center;height:52px;border-bottom:1px solid var(--line);transition:background 100ms}
+.debt-head{height:36px;padding:0 18px;display:grid;grid-template-columns:28px 28px minmax(0,1fr) 135px 110px 34px;gap:14px;align-items:center;background:oklch(1 0 0/0.018);font-family:var(--mono);font-size:10px;color:var(--fg-3);letter-spacing:0.18em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.debt-row{padding:0 18px;display:grid;grid-template-columns:28px 28px minmax(0,1fr) 135px 110px 34px;gap:14px;align-items:center;height:52px;border-bottom:1px solid var(--line);transition:background 100ms}
 .debt-row:last-child{border-bottom:none} .debt-row:hover{background:oklch(1 0 0/0.022)}
 .debt-row.done{opacity:0.5} .debt-row.done .dtitle{text-decoration:line-through;color:var(--fg-3)}
 .check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line-3);background:oklch(1 0 0/0.02);cursor:pointer;display:grid;place-items:center;transition:all 120ms}
@@ -215,8 +215,7 @@ button{font-family:inherit;cursor:pointer} input,select,textarea{font-family:inh
 .prio-dot.med{background:var(--amber);box-shadow:0 0 6px var(--amber)}
 .prio-dot.low{background:var(--blue);box-shadow:0 0 6px var(--blue)}
 .debt-row .dtitle{font-size:13.5px;color:var(--fg-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.debt-row .darea{font-family:var(--mono);font-size:11px;color:var(--fg-2);padding:2px 8px;border-radius:4px;background:oklch(1 0 0/0.04);border:1px solid var(--line);display:inline-block;text-transform:uppercase;letter-spacing:0.08em}
-.debt-row .dwhen{font-family:var(--mono);font-size:11px;color:var(--fg-3)}
+.debt-row .dwhen{font-family:var(--mono);font-size:10.5px;color:var(--fg-2);line-height:1.35}.debt-row .dwhen .rel{color:var(--fg-3);font-size:10px}
 .debt-row .deffort{font-family:var(--mono);font-size:11px;color:var(--fg-2);display:flex;align-items:center;gap:6px}
 .debt-row .deffort svg{width:12px;height:12px;color:var(--fg-3)}
 .debt-row .dx{width:26px;height:26px;border:0;background:transparent;color:var(--fg-3);border-radius:5px;display:grid;place-items:center;opacity:0;transition:all 120ms}
@@ -332,7 +331,8 @@ async function api(path,opts){
   return r.json();
 }
 function relTime(iso){
-  const d=(Date.now()-new Date(iso).getTime())/1000;
+  const normalized=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(iso)?iso.replace(' ','T')+'Z':iso;
+  const d=Math.max(0,(Date.now()-new Date(normalized).getTime())/1000);
   if(d<60) return Math.round(d)+'с назад';
   if(d<3600) return Math.round(d/60)+'м назад';
   if(d<86400) return Math.round(d/3600)+'ч назад';
@@ -340,7 +340,8 @@ function relTime(iso){
 }
 function fmtDate(iso){
   if(!iso) return '—';
-  return new Date(iso).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const normalized=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(iso)?iso.replace(' ','T')+'Z':iso;
+  return new Date(normalized).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 }
 
 /* Icons */
@@ -743,7 +744,7 @@ function BrokenTab({broken,win}){
 /* Debt tab */
 function DebtTab({onCountChange}){
   const[items,setItems]=useState([]),[ready,setReady]=useState(false);
-  const[title,setTitle]=useState(''),[prio,setPrio]=useState('med'),[area,setArea]=useState(''),[effort,setEffort]=useState('M');
+  const[title,setTitle]=useState(''),[prio,setPrio]=useState('med'),[effort,setEffort]=useState('M');
   const load=useCallback(async()=>{try{const d=await api('/api/debt');setItems(d);}catch(e){}setReady(true);},[]);
   useEffect(()=>{load();},[]);
   useEffect(()=>{onCountChange&&onCountChange(items.filter(i=>!i.done).length);},[items]);
@@ -751,7 +752,7 @@ function DebtTab({onCountChange}){
   const counts=useMemo(()=>({high:items.filter(i=>i.prio==='high'&&!i.done).length,med:items.filter(i=>i.prio==='med'&&!i.done).length,low:items.filter(i=>i.prio==='low'&&!i.done).length,done:items.filter(i=>i.done).length,total:items.length}),[items]);
   async function add(){
     if(!title.trim())return;
-    try{await api('/api/debt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title.trim(),prio,area:area.trim()||'misc',effort})});setTitle('');setArea('');load();}catch(e){}
+    try{await api('/api/debt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title.trim(),prio,effort})});setTitle('');load();}catch(e){}
   }
   async function toggle(id,done){
     try{await api('/api/debt/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({done:!done})});setItems(s=>s.map(i=>i.id===id?{...i,done:!done}:i));}catch(e){}
@@ -762,15 +763,14 @@ function DebtTab({onCountChange}){
   return(
     <div className="layout-2">
       <div className="debt-list">
-        <div className="debt-head"><div/><div>prio</div><div>задача</div><div>область</div><div>добавлено</div><div>усилие</div><div/></div>
+        <div className="debt-head"><div/><div>prio</div><div>задача</div><div>добавлено</div><div>сложность</div><div/></div>
         {!ready?<div className="empty">загрузка…</div>:sorted.length===0?<div className="empty">тех-долг чист — добавь первую задачу справа</div>:sorted.map(i=>(
           <div key={i.id} className={'debt-row'+(i.done?' done':'')}>
             <div className={'check'+(i.done?' is-checked':'')} onClick={()=>toggle(i.id,i.done)}><Icon.Check size={11}/></div>
             <div className={'prio-dot '+(i.prio||'low')}/>
             <div className="dtitle" title={i.title}>{i.title}</div>
-            <div><span className="darea">{i.area||'—'}</span></div>
-            <div className="dwhen">{i.addedAt?relTime(i.addedAt):'—'}</div>
-            <div className="deffort"><Icon.Clock size={12}/>{i.effort||'—'}</div>
+            <div className="dwhen"><div>{fmtDate(i.created)}</div><div className="rel">{i.created?relTime(i.created):'—'}</div></div>
+            <div className="deffort"><Icon.Clock size={12}/>{i.effort||'M'}</div>
             <button className="dx" onClick={()=>remove(i.id)} title="Удалить"><Icon.X/></button>
           </div>
         ))}
@@ -786,8 +786,7 @@ function DebtTab({onCountChange}){
               <button className={prio==='low'?'on low':''} onClick={()=>setPrio('low')}><span className="pip"/>Low</button>
             </div>
           </div>
-          <div className="field"><label>область</label><input className="dinput" placeholder="checkout, payments…" value={area} onChange={e=>setArea(e.target.value)}/></div>
-          <div className="field"><label>усилие</label>
+          <div className="field"><label>сложность</label>
             <div className="prio-seg">
               <button className={effort==='S'?'on low':''} onClick={()=>setEffort('S')}>S</button>
               <button className={effort==='M'?'on med':''} onClick={()=>setEffort('M')}>M</button>

@@ -38,11 +38,13 @@ def _startup():
 class DebtIn(BaseModel):
     title: str
     prio: str = "med"
+    effort: str = "M"
 
 
 class DebtPatch(BaseModel):
     title: str | None = None
     prio: str | None = None
+    effort: str | None = None
     done: bool | None = None
 
 
@@ -105,12 +107,12 @@ def debt_list():
 def debt_add(body: DebtIn):
     if not body.title.strip():
         raise HTTPException(400, "title is empty")
-    return storage.add_debt(body.title.strip(), body.prio)
+    return storage.add_debt(body.title.strip(), body.prio, body.effort)
 
 
 @app.patch("/api/debt/{item_id}")
 def debt_update(item_id: int, body: DebtPatch):
-    updated = storage.update_debt(item_id, body.title, body.prio, body.done)
+    updated = storage.update_debt(item_id, body.title, body.prio, body.effort, body.done)
     if updated is None:
         raise HTTPException(404, "not found")
     return updated
