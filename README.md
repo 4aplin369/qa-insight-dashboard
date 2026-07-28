@@ -126,6 +126,29 @@ Jenkins Credentials и `.env` для этого сценария не нужны
 
 Данные тех-долга и заметок монтируются с хоста (`/var/lib/qa-dashboard/data`), чтобы переживать пересоздание контейнера.
 
+## Публикация под префиксом Nginx
+
+Фронтенд автоматически учитывает путь, по которому он открыт. Например, страница `https://bre-team.office.bercut.ru/qa-dashboard/` обращается к API по адресу `/qa-dashboard/api/...`, не занимая общий `/api` основного WebUI.
+
+Пример конфигурации Nginx:
+
+```nginx
+location = /qa-dashboard {
+    return 301 /qa-dashboard/;
+}
+
+location /qa-dashboard/ {
+    proxy_pass http://10.163.225.176:8000/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Prefix /qa-dashboard;
+}
+```
+
+Слэш в конце `proxy_pass http://10.163.225.176:8000/;` обязателен: Nginx снимет префикс `/qa-dashboard/`, и FastAPI получит обычные пути `/api/...`. После изменения проверьте конфигурацию через `nginx -t` и перезагрузите Nginx.
+
 ## Структура проекта
 
 ```text

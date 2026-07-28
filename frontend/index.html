@@ -314,9 +314,19 @@ body[data-density='compact'] .shell{padding:18px 24px 48px}
 <script type="text/babel">
 const {useState,useMemo,useEffect,useRef,useCallback} = React;
 
+function appBasePath(pathname=window.location.pathname){
+  const withoutIndex=pathname.replace(/\/index\.html$/,'').replace(/\/+$/,'');
+  return withoutIndex==='/'?'':withoutIndex;
+}
+const APP_BASE_PATH=appBasePath();
+
 async function api(path,opts){
-  const r=await fetch(path,opts);
-  if(!r.ok) throw new Error(path+' '+r.status);
+  const normalized=path.startsWith('/')?path:'/'+path;
+  const url=APP_BASE_PATH+normalized;
+  const r=await fetch(url,opts);
+  if(!r.ok) throw new Error(url+' '+r.status);
+  const contentType=r.headers.get('content-type')||'';
+  if(!contentType.includes('application/json'))throw new Error(url+' вернул не JSON; проверьте proxy_pass для '+APP_BASE_PATH+'/');
   return r.json();
 }
 function relTime(iso){
